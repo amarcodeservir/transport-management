@@ -473,7 +473,7 @@ function ShipmentDrawer({ shipment, onClose, onStatusChange, onDelete, onEdit })
   useEffect(() => {
     let active = true;
     getShipmentById(shipment.id).then(result => {
-      if (active) setTracking(result?.tracking || []);
+      if (active) setTracking(result?.data?.trackingHistory || result?.tracking || []);
     }).catch(() => {});
     return () => { active = false; };
   }, [shipment.id]);
@@ -690,10 +690,10 @@ export default function OrgAdminShipments({ filterStatus }) {
     setSelectedShipment(null);
     try {
       const detail = await getShipmentById(shipmentRow.id);
-      const shipment = detail?.shipment || shipmentRow;
-      const charge = detail?.charges?.[0] || {};
-      const sender = (detail?.parties || []).find((party) => String(party.party_type).toLowerCase() === "sender") || {};
-      const receiver = (detail?.parties || []).find((party) => String(party.party_type).toLowerCase() === "receiver") || {};
+      const shipment = detail?.data || detail?.shipment || detail || shipmentRow;
+      const charge = shipment?.charges?.[0] || detail?.charges?.[0] || {};
+      const sender = shipment?.sender || (detail?.parties || []).find((party) => String(party.party_type).toLowerCase() === "sender") || {};
+      const receiver = shipment?.receiver || (detail?.parties || []).find((party) => String(party.party_type).toLowerCase() === "receiver") || {};
       setEditShipment({
         ...shipmentRow,
         ...shipment,

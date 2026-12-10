@@ -4,10 +4,11 @@ import { getFuelLogs, createFuelLog, getVehicles } from "../../services/api.js/f
 
 const initialFuelLog = {
   vehicle_id: "",
-  date: "",
+  fuel_date: "",
   liters: "",
-  amount: "",
-  odometer: "",
+  cost_per_liter: "",
+  total_cost: "",
+  odometer_reading: "",
 };
 
 export default function FuelLogs() {
@@ -34,24 +35,57 @@ export default function FuelLogs() {
     loadData();
   }, []);
 
+  const updateCostField = (field, value) => {
+    setForm((prev) => {
+      const next = { ...prev, [field]: value };
+      if (field === "liters" || field === "cost_per_liter") {
+        const litersNum = Number(next.liters);
+        const rateNum = Number(next.cost_per_liter);
+        if (next.liters !== "" && next.cost_per_liter !== "" && Number.isFinite(litersNum) && Number.isFinite(rateNum)) {
+          next.total_cost = (litersNum * rateNum).toFixed(2);
+        }
+      }
+      return next;
+    });
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!form.vehicle_id || !form.date || !form.liters || !form.amount) {
-      toast.error("Vehicle, date, liters aur amount required hain.");
+    if (!form.vehicle_id || !form.fuel_date || !form.liters || !form.cost_per_liter) {
+      toast.error("Vehicle, fuel date, liters aur cost per liter required hain.");
       return;
     }
 
+    const litersNum = Number(form.liters);
+    const rateNum = Number(form.cost_per_liter);
+    const totalCostNum = form.total_cost !== "" ? Number(form.total_cost) : Number((litersNum * rateNum).toFixed(2));
+    const payload = {
+      vehicle_id: form.vehicle_id,
+      fuel_date: form.fuel_date,
+      liters: litersNum,
+      cost_per_liter: rateNum,
+      total_cost: totalCostNum,
+      ...(form.odometer_reading !== "" ? { odometer_reading: Number(form.odometer_reading) } : {}),
+    };
+
     setSaving(true);
     try {
-      const response = await createFuelLog(form);
+      await createFuelLog(payload);
       toast.success("Fuel log saved");
-      setLogs((prev) => [response.data, ...prev]);
       setForm(initialFuelLog);
+      await loadData();
     } catch (error) {
       toast.error(error.response?.data?.message || "Fuel log create karne mein error aaya.");
     } finally {
       setSaving(false);
     }
+  };
+
+  const resolveVehicleNumber = (log) => {
+    if (log.vehicle_id?.vehicle_number) return log.vehicle_id.vehicle_number;
+    if (log.vehicle_number) return log.vehicle_number;
+    const matched = vehicles.find((v) => String(v.id || v._id) === String(log.vehicle_id?._id || log.vehicle_id?.id || log.vehicle_id));
+    return matched?.vehicle_number || "—";
   };
 
   return (
@@ -85,11 +119,11 @@ export default function FuelLogs() {
                   </select>
                 </label>
                 <label className="space-y-2 text-sm text-slate-700">
-                  Date
+                  Fuel Date
                   <input
                     type="date"
-                    value={form.date}
-                    onChange={(e) => setForm((prev) => ({ ...prev, date: e.target.value }))}
+                    value={form.fuel_date}
+                    onChange={(e) => setForm((prev) => ({ ...prev, fuel_date: e.target.value }))}
                     className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
                   />
                 </label>
@@ -98,32 +132,44 @@ export default function FuelLogs() {
                   <input
                     type="number"
                     min="0"
-                    step="0.1"
+                    step="0.01"
                     value={form.liters}
-                    onChange={(e) => setForm((prev) => ({ ...prev, liters: e.target.value }))}
+                    onChange={(e) => updateCostField("liters", e.target.value)}
                     placeholder="Liters"
                     className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
                   />
                 </label>
                 <label className="space-y-2 text-sm text-slate-700">
-                  Amount
+                  Cost per Liter (₹)
                   <input
                     type="number"
                     min="0"
-                    step="0.1"
-                    value={form.amount}
-                    onChange={(e) => setForm((prev) => ({ ...prev, amount: e.target.value }))}
+                    step="0.01"
+                    value={form.cost_per_liter}
+                    onChange={(e) => updateCostField("cost_per_liter", e.target.value)}
+                    placeholder="₹ / L"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
+                  />
+                </label>
+                <label className="space-y-2 text-sm text-slate-700">
+                  Total Cost (₹)
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={form.total_cost}
+                    onChange={(e) => setForm((prev) => ({ ...prev, total_cost: e.target.value }))}
                     placeholder="₹"
                     className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
                   />
                 </label>
                 <label className="space-y-2 text-sm text-slate-700">
-                  Odometer
+                  Odometer Reading (km)
                   <input
                     type="number"
                     min="0"
-                    value={form.odometer}
-                    onChange={(e) => setForm((prev) => ({ ...prev, odometer: e.target.value }))}
+                    value={form.odometer_reading}
+                    onChange={(e) => setForm((prev) => ({ ...prev, odometer_reading: e.target.value }))}
                     placeholder="km"
                     className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
                   />
@@ -150,31 +196,33 @@ export default function FuelLogs() {
                     <th className="px-4 py-3">Vehicle</th>
                     <th className="px-4 py-3">Date</th>
                     <th className="px-4 py-3">Liters</th>
-                    <th className="px-4 py-3">Amount</th>
+                    <th className="px-4 py-3">Cost/L</th>
+                    <th className="px-4 py-3">Total Cost</th>
                     <th className="px-4 py-3">Odometer</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {loading ? (
                     <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
+                      <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
                         Loading fuel logs...
                       </td>
                     </tr>
                   ) : logs.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
+                      <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
                         Koi fuel log nahi mila.
                       </td>
                     </tr>
                   ) : (
                     logs.map((log) => (
                       <tr key={log.id} className="hover:bg-slate-50 transition-colors">
-                        <td className="px-4 py-4">{log.vehicle_number || log.vehicle_id || "—"}</td>
-                        <td className="px-4 py-4">{log.date || "—"}</td>
-                        <td className="px-4 py-4">{log.liters}</td>
-                        <td className="px-4 py-4">₹{log.amount}</td>
-                        <td className="px-4 py-4">{log.odometer || "—"}</td>
+                        <td className="px-4 py-4">{resolveVehicleNumber(log)}</td>
+                        <td className="px-4 py-4">{log.fuel_date ? new Date(log.fuel_date).toLocaleDateString("en-IN") : "—"}</td>
+                        <td className="px-4 py-4">{log.liters ?? "—"}</td>
+                        <td className="px-4 py-4">{log.cost_per_liter != null ? `₹${log.cost_per_liter}` : "—"}</td>
+                        <td className="px-4 py-4">{log.total_cost != null ? `₹${log.total_cost}` : "—"}</td>
+                        <td className="px-4 py-4">{log.odometer_reading ?? "—"}</td>
                       </tr>
                     ))
                   )}

@@ -24,18 +24,21 @@ const defaults = {
   country: "India", pincode: "", timezone: "Asia/Kolkata", currency: "INR", date_format: "DD/MM/YYYY",
   invoice_prefix: "INV", support_email: "", billing_email: "", bank_name: "", bank_account_number: "",
   bank_ifsc: "", bank_branch: "", payment_terms: "Due on Receipt",
+  owner_name: "", whatsapp: "", opening_hours: "", latitude: "", longitude: "",
 };
 
 const fields = {
   identity: [
-    ["name", "Organization Name"], ["code", "Organization Code"], ["email", "Primary Email"],
-    ["phone", "Phone"], ["website", "Website"], ["support_email", "Support Email"],
+    ["name", "Organization Name"], ["code", "Organization Code"], ["owner_name", "Owner Name"],
+    ["email", "Primary Email"], ["phone", "Phone"], ["whatsapp", "WhatsApp"],
+    ["website", "Website"], ["support_email", "Support Email"], ["opening_hours", "Opening Hours"],
   ],
   legal: [["gst_number", "GST Number"], ["pan_number", "PAN Number"], ["cin_number", "CIN Number"]],
   address: [["address", "Address"], ["city", "City"], ["state", "State"], ["country", "Country"], ["pincode", "Pincode"]],
   finance: [
-    ["bank_name", "Bank Name"], ["bank_account_number", "Bank Account Number"], ["bank_ifsc", "Bank IFSC"],
-    ["bank_branch", "Bank Branch"], ["billing_email", "Billing Email"], ["payment_terms", "Payment Terms"],
+    ["invoice_prefix", "Invoice Prefix"], ["bank_name", "Bank Name"], ["bank_account_number", "Bank Account Number"],
+    ["bank_ifsc", "Bank IFSC"], ["bank_branch", "Bank Branch"], ["billing_email", "Billing Email"],
+    ["payment_terms", "Payment Terms"],
   ],
 };
 
@@ -69,7 +72,16 @@ export default function Settings() {
 
   useEffect(() => {
     getMyOrganization()
-      .then((response) => setForm({ ...defaults, ...(response.data || {}) }))
+      .then((response) => {
+        const org = response.data || {};
+        const [lng, lat] = Array.isArray(org.location?.coordinates) ? org.location.coordinates : [];
+        setForm({
+          ...defaults,
+          ...org,
+          latitude: lat !== undefined && lat !== null ? String(lat) : "",
+          longitude: lng !== undefined && lng !== null ? String(lng) : "",
+        });
+      })
       .catch((error) => toast.error(error.response?.data?.message || "Settings load nahi hui"))
       .finally(() => setLoading(false));
   }, []);
@@ -130,6 +142,31 @@ export default function Settings() {
 
   const save = async (event) => {
     event.preventDefault();
+    const { latitude, longitude, ...rest } = form;
+    const hasLat = String(latitude ?? "").trim() !== "";
+    const hasLng = String(longitude ?? "").trim() !== "";
+    if (hasLat !== hasLng) {
+      toast.error("Please enter both latitude and longitude");
+      return;
+    }
+
+    const payload = { ...rest };
+    if (hasLat && hasLng) {
+      const latNum = Number(latitude);
+      const lngNum = Number(longitude);
+      if (!Number.isFinite(latNum) || latNum < -90 || latNum > 90) {
+        toast.error("Latitude must be between -90 and 90");
+        return;
+      }
+      if (!Number.isFinite(lngNum) || lngNum < -180 || lngNum > 180) {
+        toast.error("Longitude must be between -180 and 180");
+        return;
+      }
+      payload.location = { type: "Point", coordinates: [lngNum, latNum] };
+    } else {
+      delete payload.location;
+    }
+
     setSaving(true);
     try {
       if (logoFile || faviconFile) {
@@ -138,9 +175,15 @@ export default function Settings() {
         if (faviconFile) formData.append("favicon_file", faviconFile);
         await uploadMyBrandingAssets(formData);
       }
-      const response = await updateMyOrganization(form);
-      const updatedData = response.data || form;
-      setForm((current) => ({ ...current, ...updatedData }));
+      const response = await updateMyOrganization(payload);
+      const updatedData = response.data || payload;
+      const [lng, lat] = Array.isArray(updatedData.location?.coordinates) ? updatedData.location.coordinates : [];
+      setForm((current) => ({
+        ...current,
+        ...updatedData,
+        latitude: lat !== undefined && lat !== null ? String(lat) : current.latitude,
+        longitude: lng !== undefined && lng !== null ? String(lng) : current.longitude,
+      }));
       setLogoFile(null);
       setFaviconFile(null);
       setFileInputKey((current) => current + 1);
@@ -159,8 +202,9 @@ export default function Settings() {
       <input
         name={name}
         type={options.type || "text"}
+        step={options.step}
         maxLength={options.maxLength}
-        value={form[name] || ""}
+        value={form[name] ?? ""}
         onChange={change}
         className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-slate-800 outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
         placeholder={options.placeholder || label}
@@ -335,9 +379,11 @@ export default function Settings() {
             </section>
 
             <section className={sectionClass}>
-              <h2 className="mb-4 text-lg font-semibold text-slate-800">Registered Office Address</h2>
+              <h2 className="mb-4 text-lg font-semibold text-slate-800">Registered Office Address & Location</h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {fields.address.map(([name, label]) => input(name, label))}
+                {input("latitude", "Latitude", { type: "number", step: "any", placeholder: "e.g. 19.0760" })}
+                {input("longitude", "Longitude", { type: "number", step: "any", placeholder: "e.g. 72.8777" })}
               </div>
             </section>
 

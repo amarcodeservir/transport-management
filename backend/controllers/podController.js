@@ -196,7 +196,11 @@ export const viewDeliveryPod = async (req, res) => {
 
     const filter = {
       pod_url: `${POD_FILE_PREFIX}${filename}`,
-      ...(req.user?.role === "super_admin" ? {} : { organization_id: req.user?.organization_id }),
+      ...(req.user?.role === "super_admin"
+        ? {}
+        : req.user?.role === "customer"
+          ? { customer_id: req.user.id }
+          : { organization_id: req.user?.organization_id }),
       ...(driver ? { driver_id: driver._id } : {}),
     };
 

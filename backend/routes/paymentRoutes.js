@@ -5,7 +5,7 @@ const router = express.Router();
 router.use(verifyToken);
 const adminRoles = authorizeRoles("super_admin", "organization_admin");
 const payableRoles = authorizeRoles("super_admin", "organization_admin", "customer");
-router.get("/", adminRoles, getPayments);
+router.get("/", payableRoles, getPayments);
 router.get("/invoices", payableRoles, getPaymentInvoices);
 router.post("/", payableRoles, createPayment);
 router.put("/:id", adminRoles, updatePayment);

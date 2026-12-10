@@ -10,14 +10,13 @@ export const recordActivity = async ({
   metadata = null,
 }) => {
   try {
+    const actorUserId = req?.user?.id || req?.user?._id || null;
     await ActivityLog.create({
-      actor_user_id: req?.user?.id || null,
+      user_id: actorUserId,
       organization_id: organizationId || null,
       action,
-      entity_type: entityType,
-      entity_id: entityId == null ? null : String(entityId),
-      description,
-      metadata,
+      module: entityType || "SYSTEM",
+      details: description ?? null,
       ip_address: req?.ip || req?.socket?.remoteAddress || null,
     });
   } catch (error) {

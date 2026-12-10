@@ -164,10 +164,19 @@ export default function Drivers() {
                       <td className="px-6 py-4 font-medium text-neutral-900">{driver.name}</td>
                       <td className="px-6 py-4 text-neutral-600">{driver.mobile}</td>
                       <td className="px-6 py-4 text-neutral-600">
-                        {driver.login_email || <span className="text-neutral-400">{driver.user_id ? "Email unavailable" : "Login not created"}</span>}
+                        {driver.email || driver.login_email || <span className="text-neutral-400">{driver.user_id ? "Email unavailable" : "Login not created"}</span>}
                       </td>
                       <td className="px-6 py-4 uppercase text-neutral-600">{driver.license_number}</td>
-                      <td className="px-6 py-4 text-neutral-600">{driver.license_expiry ? new Date(driver.license_expiry).toLocaleDateString("en-IN") : "N/A"}</td>
+                      <td className="px-6 py-4 text-neutral-600">
+                        <div className="flex items-center gap-2">
+                          <span>{driver.license_expiry ? new Date(driver.license_expiry).toLocaleDateString("en-IN") : "N/A"}</span>
+                          {driver.license_expiry && new Date(driver.license_expiry) < new Date() && (
+                            <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+                              Expired
+                            </span>
+                          )}
+                        </div>
+                      </td>
                       <td className="px-6 py-4">
                         {driver.user_id ? (
                           <div className="flex items-center gap-2">

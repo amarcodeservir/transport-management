@@ -8,6 +8,7 @@ import Vehicle from "../model/Vehicle.js";
 import Driver from "../model/Driver.js";
 import User from "../model/User.js";
 import { checkSubscriptionLimit } from "../utils/subscriptionLimits.js";
+import { validateAssignmentCompliance } from "../utils/assignmentValidation.js";
 
 const toChargeAmount = (value) => Math.max(0, Number(value) || 0);
 const roundCurrency = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
@@ -270,11 +271,34 @@ export const getAllShipments = async (req, res) => {
       filter.current_status = req.query.status.toUpperCase();
     }
 
-    const shipments = await Shipment.find(filter)
+    if (req.query.search && String(req.query.search).trim()) {
+      const escaped = String(req.query.search).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(escaped, "i");
+      filter.$or = [
+        { tracking_number: regex },
+        { origin: regex },
+        { destination: regex },
+      ];
+    }
+
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = hasPagination ? Math.max(1, parseInt(req.query.limit, 10) || 20) : 0;
+
+    let shipmentsQuery = Shipment.find(filter)
       .populate("customer_id", "name company_name email phone")
       .populate("vehicle_id", "vehicle_number vehicle_type")
       .populate("driver_id", "name mobile")
       .sort({ created_at: -1 });
+
+    if (limit > 0) {
+      shipmentsQuery = shipmentsQuery.skip((page - 1) * limit).limit(limit);
+    }
+
+    const [shipments, total] = await Promise.all([
+      shipmentsQuery,
+      hasPagination ? Shipment.countDocuments(filter) : Promise.resolve(0),
+    ]);
 
     const data = await Promise.all(shipments.map(async (s) => {
       const doc = s.toJSON();
@@ -293,7 +317,17 @@ export const getAllShipments = async (req, res) => {
       };
     }));
 
-    res.json({ success: true, data });
+    const response = { success: true, data };
+    if (hasPagination) {
+      response.pagination = {
+        page,
+        limit,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      };
+    }
+
+    res.json(response);
   } catch (error) {
     console.error("Get All Shipments Error:", error);
     res.status(500).json({ success: false, message: "Failed to fetch shipments", error: error.message });
@@ -366,13 +400,24 @@ export const updateShipment = async (req, res) => {
   try {
     const { id } = req.params;
     const filter = { _id: id };
+    const orgFilter = {};
     if (req.user?.role !== "super_admin") {
       filter.organization_id = req.user?.organization_id;
+      orgFilter.organization_id = req.user?.organization_id;
     }
 
-    const shipment = await Shipment.findOne(filter);
-    if (!shipment) {
-      return res.status(404).json({ success: false, message: "Shipment not found" });
+    const [shipment, vehicle, driver] = await Promise.all([
+      Shipment.findOne(filter),
+      Vehicle.findOne({ _id: vehicle_id, ...orgFilter }),
+      Driver.findOne({ _id: driver_id, ...orgFilter }),
+    ]);
+    if (!shipment || !vehicle || !driver) {
+      return res.status(404).json({ success: false, message: "Shipment, vehicle or driver not found" });
+    }
+
+    const complianceError = validateAssignmentCompliance(shipment, vehicle, driver);
+    if (complianceError) {
+      return res.status(400).json({ success: false, message: complianceError });
     }
 
     const allowedFields = [
@@ -401,13 +446,24 @@ export const approveShipment = async (req, res) => {
   try {
     const { id } = req.params;
     const filter = { _id: id };
+    const orgFilter = {};
     if (req.user?.role !== "super_admin") {
       filter.organization_id = req.user?.organization_id;
+      orgFilter.organization_id = req.user?.organization_id;
     }
 
-    const shipment = await Shipment.findOne(filter);
-    if (!shipment) {
-      return res.status(404).json({ success: false, message: "Shipment not found" });
+    const [shipment, vehicle, driver] = await Promise.all([
+      Shipment.findOne(filter),
+      Vehicle.findOne({ _id: vehicle_id, ...orgFilter }),
+      Driver.findOne({ _id: driver_id, ...orgFilter }),
+    ]);
+    if (!shipment || !vehicle || !driver) {
+      return res.status(404).json({ success: false, message: "Shipment, vehicle or driver not found" });
+    }
+
+    const complianceError = validateAssignmentCompliance(shipment, vehicle, driver);
+    if (complianceError) {
+      return res.status(400).json({ success: false, message: complianceError });
     }
 
     if (shipment.current_status !== "PENDING") {
@@ -445,13 +501,24 @@ export const assignShipment = async (req, res) => {
     }
 
     const filter = { _id: id };
+    const orgFilter = {};
     if (req.user?.role !== "super_admin") {
       filter.organization_id = req.user?.organization_id;
+      orgFilter.organization_id = req.user?.organization_id;
     }
 
-    const shipment = await Shipment.findOne(filter);
-    if (!shipment) {
-      return res.status(404).json({ success: false, message: "Shipment not found" });
+    const [shipment, vehicle, driver] = await Promise.all([
+      Shipment.findOne(filter),
+      Vehicle.findOne({ _id: vehicle_id, ...orgFilter }),
+      Driver.findOne({ _id: driver_id, ...orgFilter }),
+    ]);
+    if (!shipment || !vehicle || !driver) {
+      return res.status(404).json({ success: false, message: "Shipment, vehicle or driver not found" });
+    }
+
+    const complianceError = validateAssignmentCompliance(shipment, vehicle, driver);
+    if (complianceError) {
+      return res.status(400).json({ success: false, message: complianceError });
     }
 
     shipment.vehicle_id = vehicle_id;
@@ -486,13 +553,24 @@ export const updateShipmentStatus = async (req, res) => {
     const { status, remarks } = req.body;
 
     const filter = { _id: id };
+    const orgFilter = {};
     if (req.user?.role !== "super_admin") {
       filter.organization_id = req.user?.organization_id;
+      orgFilter.organization_id = req.user?.organization_id;
     }
 
-    const shipment = await Shipment.findOne(filter);
-    if (!shipment) {
-      return res.status(404).json({ success: false, message: "Shipment not found" });
+    const [shipment, vehicle, driver] = await Promise.all([
+      Shipment.findOne(filter),
+      Vehicle.findOne({ _id: vehicle_id, ...orgFilter }),
+      Driver.findOne({ _id: driver_id, ...orgFilter }),
+    ]);
+    if (!shipment || !vehicle || !driver) {
+      return res.status(404).json({ success: false, message: "Shipment, vehicle or driver not found" });
+    }
+
+    const complianceError = validateAssignmentCompliance(shipment, vehicle, driver);
+    if (complianceError) {
+      return res.status(400).json({ success: false, message: complianceError });
     }
 
     const newStatus = String(status).toUpperCase();
@@ -521,13 +599,24 @@ export const deleteShipment = async (req, res) => {
   try {
     const { id } = req.params;
     const filter = { _id: id };
+    const orgFilter = {};
     if (req.user?.role !== "super_admin") {
       filter.organization_id = req.user?.organization_id;
+      orgFilter.organization_id = req.user?.organization_id;
     }
 
-    const shipment = await Shipment.findOne(filter);
-    if (!shipment) {
-      return res.status(404).json({ success: false, message: "Shipment not found" });
+    const [shipment, vehicle, driver] = await Promise.all([
+      Shipment.findOne(filter),
+      Vehicle.findOne({ _id: vehicle_id, ...orgFilter }),
+      Driver.findOne({ _id: driver_id, ...orgFilter }),
+    ]);
+    if (!shipment || !vehicle || !driver) {
+      return res.status(404).json({ success: false, message: "Shipment, vehicle or driver not found" });
+    }
+
+    const complianceError = validateAssignmentCompliance(shipment, vehicle, driver);
+    if (complianceError) {
+      return res.status(400).json({ success: false, message: complianceError });
     }
 
     await Promise.all([

@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import TransportMap from "./TransportMap.jsx";
 import BookingModal from "./BookingModal.jsx";
 import { getNearbyTransporters } from "../../services/api.js/nearbyTransportService.js";
+import { resolveBrandingAssetUrl } from "../../utils/branding.js";
 import "./nearMe.css";
 
 const radii = [5, 10, 25, 50, 100];
@@ -24,9 +25,10 @@ const providerSearchText = (provider) => normalize([
 const formatPhoneLink = (phone) => String(phone || "").replace(/[^\d+]/g, "");
 
 function ProviderCard({ provider, selected, routeMetrics, onSelect, onHover, onDetails, onBook }) {
+  const logoUrl = resolveBrandingAssetUrl(provider.logo);
   return <article id={`provider-${provider._id}`} onMouseEnter={() => onHover(provider._id)} onMouseLeave={() => onHover(null)} onClick={() => onSelect(provider._id)} className={`near-provider-card ${selected ? "is-selected" : ""}`}>
     <div className="flex gap-3">
-      <div className="near-logo">{provider.logo ? <img src={provider.logo} alt="" /> : <Truck size={21} />}</div>
+      <div className="near-logo">{logoUrl ? <img src={logoUrl} alt="" /> : <Truck size={21} />}</div>
       <div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-2"><h3 className="truncate font-bold text-slate-900">{provider.companyName}</h3>{provider.rating != null && <span className="near-rating"><Star size={12} fill="currentColor" />{provider.rating.toFixed(1)}</span>}</div><p className="mt-1 flex items-center gap-1 truncate text-xs text-slate-500"><MapPin size={13} />{provider.address || "Address not provided"}</p></div>
     </div>
     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"><span className="font-semibold text-slate-800">{routeMetrics?.distanceText || `${provider.distanceKm} km away`}</span>{routeMetrics?.durationText && <span className="flex items-center gap-1 text-slate-600"><Clock3 size={14} />{routeMetrics.durationText} drive</span>}<span className={provider.available ? "near-available" : "near-unavailable"}><i />{provider.available ? "Available Now" : "Currently Unavailable"}</span></div>

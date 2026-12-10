@@ -21,6 +21,13 @@ export const getPayments = async (req, res) => {
     if (req.user?.role !== "super_admin") {
       filter.organization_id = req.user?.organization_id;
     }
+    if (req.user?.role === "customer") {
+      const customerInvoices = await Invoice.find({
+        organization_id: req.user?.organization_id,
+        customer_id: req.user.id,
+      }).select("_id");
+      filter.invoice_id = { $in: customerInvoices.map((inv) => inv._id) };
+    }
 
     const payments = await Payment.find(filter)
       .populate({

@@ -68,7 +68,9 @@ export default function Maintenance() {
   };
 
   const getVehicleName = (id) => {
-    const v = vehicles.find(v => v.id === parseInt(id));
+    if (!id) return "Unknown";
+    if (typeof id === "object" && id.vehicle_number) return id.vehicle_number;
+    const v = vehicles.find((v) => String(v.id || v._id) === String(id?._id || id?.id || id));
     return v ? v.vehicle_number : "Unknown";
   };
 

@@ -13,7 +13,15 @@ const initialFormState = {
   insurance_expiry: "",
   fitness_expiry: "",
   permit_expiry: "",
-  status: "Active",
+  status: "AVAILABLE",
+};
+
+const vehicleStatusClass = (status) => {
+  const normalized = String(status || "").toUpperCase();
+  if (normalized === "AVAILABLE" || normalized === "ACTIVE") return "bg-emerald-100 text-emerald-700";
+  if (normalized === "ASSIGNED") return "bg-blue-100 text-blue-700";
+  if (normalized === "MAINTENANCE") return "bg-amber-100 text-amber-700";
+  return "bg-red-100 text-red-700";
 };
 
 export default function Vehicles() {
@@ -113,9 +121,8 @@ export default function Vehicles() {
                       <td className="px-6 py-4 text-neutral-600">{v.brand} {v.model}</td>
                       <td className="px-6 py-4 text-neutral-600">{v.capacity} Tons</td>
                       <td className="px-6 py-4">
-                        <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${v.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
-                          }`}>
-                          {v.status}
+                        <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${vehicleStatusClass(v.status)}`}>
+                          {v.status || "AVAILABLE"}
                         </span>
                       </td>
                     </tr>
@@ -189,9 +196,10 @@ export default function Vehicles() {
                 <div>
                   <label className="block text-sm font-medium text-neutral-700 mb-1">Status</label>
                   <select name="status" value={form.status} onChange={handleChange} className="w-full rounded-xl border border-neutral-300 px-4 py-2.5 text-sm focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none bg-white">
-                    <option value="Active">Active</option>
-                    <option value="Inactive">Inactive</option>
-                    <option value="Maintenance">Maintenance</option>
+                    <option value="AVAILABLE">Available</option>
+                    <option value="ASSIGNED">Assigned</option>
+                    <option value="MAINTENANCE">Maintenance</option>
+                    <option value="INACTIVE">Inactive</option>
                   </select>
                 </div>
               </form>

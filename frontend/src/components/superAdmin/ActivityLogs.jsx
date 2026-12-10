@@ -61,7 +61,10 @@ export default function ActivityLogs() {
                 <tr key={row.id} className="text-slate-700 transition hover:bg-slate-50/70">
                   <td className="whitespace-nowrap px-5 py-4"><div className="font-medium text-slate-800">{new Date(row.created_at).toLocaleDateString("en-IN")}</div><div className="text-xs text-slate-500">{new Date(row.created_at).toLocaleTimeString("en-IN")}</div></td>
                   <td className="px-5 py-4"><span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${actionTone(row.action)}`}>{pretty(row.action)}</span></td>
-                  <td className="min-w-72 px-5 py-4"><div className="font-medium text-slate-800">{row.description}</div><div className="mt-0.5 text-xs text-slate-500">{pretty(row.entity_type)} #{row.entity_id || "-"}</div></td>
+                  <td className="min-w-72 px-5 py-4">
+                    <div className="font-medium text-slate-800">{typeof row.details === "object" && row.details !== null ? JSON.stringify(row.details) : (row.details || row.description || "—")}</div>
+                    <div className="mt-0.5 text-xs text-slate-500">{pretty(row.module || row.entity_type || "—")}{row.entity_id ? ` #${row.entity_id}` : ""}</div>
+                  </td>
                   <td className="whitespace-nowrap px-5 py-4"><div>{row.organization_name || "Platform"}</div><div className="text-xs text-slate-500">{row.organization_code || "Global"}</div></td>
                   <td className="whitespace-nowrap px-5 py-4"><div>{row.actor_name || "System"}</div><div className="text-xs text-slate-500">{row.actor_email || "Automated action"}</div></td>
                 </tr>

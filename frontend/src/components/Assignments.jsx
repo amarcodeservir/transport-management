@@ -55,8 +55,8 @@ export default function Assignments() {
     const [assignmentResult, shipmentResult, pendingShipmentResult, vehicleResult, driverResult] = results;
     if (assignmentResult.status === "fulfilled") setAssignments(assignmentResult.value?.data || []);
     else { setAssignments([]); toast.error("Assignments load nahi hue."); }
-    setShipments(shipmentResult.status === "fulfilled" ? shipmentResult.value?.shipments || [] : []);
-    setPendingShipments(pendingShipmentResult.status === "fulfilled" ? pendingShipmentResult.value?.shipments || [] : []);
+    setShipments(shipmentResult.status === "fulfilled" ? shipmentResult.value?.data || shipmentResult.value?.shipments || [] : []);
+    setPendingShipments(pendingShipmentResult.status === "fulfilled" ? pendingShipmentResult.value?.data || pendingShipmentResult.value?.shipments || [] : []);
     setVehicles(vehicleResult.status === "fulfilled" ? (vehicleResult.value?.data || []).filter((item) => ["AVAILABLE", "ACTIVE"].includes(String(item.status).toUpperCase())) : []);
     setDrivers(driverResult.status === "fulfilled" ? (driverResult.value?.data || []).filter((item) => item.user_id && ["AVAILABLE", "ACTIVE"].includes(String(item.status).toUpperCase())) : []);
     setLoading(false);

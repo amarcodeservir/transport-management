@@ -3,8 +3,8 @@ import mongoose from "mongoose";
 const organizationSubscriptionSchema = new mongoose.Schema(
   {
     organization_id: { type: mongoose.Schema.Types.ObjectId, ref: "Organization", required: true, index: true },
-    plan: { type: String, enum: ["STARTER", "PRO", "ENTERPRISE"], default: "STARTER" },
-    status: { type: String, enum: ["ACTIVE", "EXPIRED", "SUSPENDED"], default: "ACTIVE" },
+    plan: { type: String, enum: ["STARTER", "PRO", "ENTERPRISE", "TRIAL", "GROWTH", "CUSTOM"], default: "STARTER" },
+    status: { type: String, enum: ["ACTIVE", "EXPIRED", "SUSPENDED", "PAST_DUE", "CANCELLED"], default: "ACTIVE" },
     billing_cycle: { type: String, enum: ["MONTHLY", "YEARLY"], default: "MONTHLY" },
     start_date: { type: Date, default: Date.now },
     end_date: { type: Date, default: null },

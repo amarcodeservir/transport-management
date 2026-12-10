@@ -243,14 +243,17 @@ export default function Invoices() {
           <div className="overflow-x-auto">
             <table className="min-w-[1120px] w-full text-sm">
               <thead className="bg-slate-50/90">
-                <tr>{["Invoice", "Shipment / Route", "Invoice Date", "Subtotal", "Tax", "Discount", "Total", "Status", "Actions"].map((heading) => <th className="whitespace-nowrap px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-[0.1em] text-slate-500" key={heading}>{heading}</th>)}</tr>
+                <tr>{["Invoice", "Shipment / Route", "Invoice Date", "Subtotal", "Tax", "Discount", "Total", "Paid", "Balance", "Status", "Actions"].map((heading) => <th className="whitespace-nowrap px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-[0.1em] text-slate-500" key={heading}>{heading}</th>)}</tr>
               </thead>
               <tbody>
                 {loading ? Array.from({ length: 3 }).map((_, index) => (
-                  <tr className="border-t border-slate-100" key={index}>{Array.from({ length: 9 }).map((__, cell) => <td className="px-5 py-5" key={cell}><span className="block h-3 animate-pulse rounded-full bg-slate-100" /></td>)}</tr>
+                  <tr className="border-t border-slate-100" key={index}>{Array.from({ length: 11 }).map((__, cell) => <td className="px-5 py-5" key={cell}><span className="block h-3 animate-pulse rounded-full bg-slate-100" /></td>)}</tr>
                 )) : filtered.length === 0 ? (
-                  <tr><td colSpan="9" className="px-6 py-16"><div className="mx-auto flex max-w-md flex-col items-center text-center"><span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-50 text-orange-500"><FileText size={28} /></span><h3 className="mt-4 text-lg font-bold text-slate-900">{invoices.length ? "Matching invoice nahi mili" : "Abhi koi invoice nahi hai"}</h3><p className="mt-2 text-sm leading-6 text-slate-500">{invoices.length ? "Search ya status filter change karke dobara dekhein." : "Completed shipment select karke pehla invoice generate karein."}</p><button type="button" onClick={invoices.length ? () => { setQuery(""); setStatus("ALL"); } : openCreate} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white"><Plus size={16} /> {invoices.length ? "Clear Filters" : "Create Invoice"}</button></div></td></tr>
-                ) : filtered.map((invoice) => (
+                  <tr><td colSpan="11" className="px-6 py-16"><div className="mx-auto flex max-w-md flex-col items-center text-center"><span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-50 text-orange-500"><FileText size={28} /></span><h3 className="mt-4 text-lg font-bold text-slate-900">{invoices.length ? "Matching invoice nahi mili" : "Abhi koi invoice nahi hai"}</h3><p className="mt-2 text-sm leading-6 text-slate-500">{invoices.length ? "Search ya status filter change karke dobara dekhein." : "Completed shipment select karke pehla invoice generate karein."}</p><button type="button" onClick={invoices.length ? () => { setQuery(""); setStatus("ALL"); } : openCreate} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white"><Plus size={16} /> {invoices.length ? "Clear Filters" : "Create Invoice"}</button></div></td></tr>
+                ) : filtered.map((invoice) => {
+                  const paidAmt = Number(invoice.paid_amount ?? (invoice.status === "PAID" ? invoice.total_amount : 0));
+                  const balanceAmt = Number(invoice.balance_amount ?? Math.max(0, Number(invoice.total_amount || 0) - paidAmt));
+                  return (
                   <tr className="border-t border-slate-100 transition hover:bg-orange-50/30" key={invoice.id}>
                     <td className="px-5 py-4"><div className="flex items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600"><FileText size={18} /></span><div><p className="font-bold text-slate-900">{invoice.invoice_number}</p><p className="mt-0.5 text-xs text-slate-400">Tax invoice</p></div></div></td>
                     <td className="px-5 py-4"><p className="font-semibold text-slate-800">Shipment #{invoice.shipment_number || "-"}</p><p className="mt-1 max-w-52 truncate text-xs text-slate-500">{invoice.origin || "-"} <span className="text-orange-400">to</span> {invoice.destination || "-"}</p><p className="mt-0.5 text-[11px] text-slate-400">{invoice.tracking_number || "No tracking number"}</p></td>
@@ -259,10 +262,13 @@ export default function Invoices() {
                     <td className="whitespace-nowrap px-5 py-4 text-slate-600">{money(invoice.tax_amount)}</td>
                     <td className="whitespace-nowrap px-5 py-4 text-red-500">-{money(invoice.discount_amount)}</td>
                     <td className="whitespace-nowrap px-5 py-4"><p className="text-base font-bold text-slate-950">{money(invoice.total_amount)}</p></td>
+                    <td className="whitespace-nowrap px-5 py-4 font-medium text-emerald-600">{money(paidAmt)}</td>
+                    <td className="whitespace-nowrap px-5 py-4 font-semibold text-amber-600">{money(balanceAmt)}</td>
                     <td className="px-5 py-4"><span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold ${statusStyles[invoice.status] || statusStyles.DRAFT}`}>{invoice.status === "PAID" ? <CheckCircle2 size={13} /> : invoice.status === "CANCELLED" ? <Ban size={13} /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}{invoice.status}</span></td>
                     <td className="px-5 py-4"><div className="flex items-center gap-2"><button type="button" disabled={printingId === invoice.id} onClick={() => print(invoice.id)} className="inline-flex items-center gap-1.5 rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-xs font-bold text-orange-700 transition hover:border-orange-300 hover:bg-orange-100 disabled:opacity-50">{printingId === invoice.id ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />} PDF</button><div className="relative"><select disabled={updatingId === invoice.id} className="appearance-none rounded-lg border border-slate-200 bg-white py-2 pl-3 pr-8 text-xs font-semibold text-slate-700 outline-none focus:border-orange-400 disabled:opacity-50" value={invoice.status} onChange={(event) => changeStatus(invoice.id, event.target.value)}><option value="DRAFT">Draft</option><option value="ISSUED">Issued</option><option value="PAID">Paid</option><option value="CANCELLED">Cancelled</option></select><ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400" /></div></div></td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

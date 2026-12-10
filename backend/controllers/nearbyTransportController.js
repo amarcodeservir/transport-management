@@ -112,3 +112,85 @@ export const createTransportBooking = async (req, res) => {
     return res.status(500).json({ success: false, message: "Failed to submit transport request", error: error.message });
   }
 };
+
+const bookingStatusTransitions = {
+  PENDING: ["ACCEPTED", "REJECTED", "CANCELLED"],
+  ACCEPTED: ["CANCELLED"],
+  REJECTED: [],
+  CANCELLED: [],
+};
+
+export const getTransportBookings = async (req, res) => {
+  try {
+    const filter = {};
+    if (req.user?.role === "customer") {
+      filter.customer_id = req.user.id;
+    } else if (req.user?.role !== "super_admin") {
+      if (!req.user?.organization_id) {
+        return res.status(403).json({ success: false, message: "Organization is required to view transport bookings" });
+      }
+      filter.transporter_id = req.user.organization_id;
+    }
+
+    if (req.query?.status) {
+      filter.status = String(req.query.status).trim().toUpperCase();
+    }
+
+    const bookings = await TransportBooking.find(filter)
+      .populate("transporter_id", "name phone whatsapp city state logo")
+      .populate("customer_id", "name email phone")
+      .sort({ created_at: -1 });
+
+    return res.json({ success: true, count: bookings.length, data: bookings });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: "Failed to fetch transport bookings", error: error.message });
+  }
+};
+
+export const updateTransportBookingStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ success: false, message: "Invalid booking ID" });
+    }
+
+    const nextStatus = String(req.body?.status || "").trim().toUpperCase();
+    if (!["PENDING", "ACCEPTED", "REJECTED", "CANCELLED"].includes(nextStatus)) {
+      return res.status(400).json({ success: false, message: "Invalid booking status" });
+    }
+
+    if (req.user?.role === "customer" && nextStatus !== "CANCELLED") {
+      return res.status(403).json({ success: false, message: "Customers can only cancel transport bookings" });
+    }
+
+    const filter = { _id: id };
+    if (req.user?.role === "customer") {
+      filter.customer_id = req.user.id;
+    } else if (req.user?.role !== "super_admin") {
+      if (!req.user?.organization_id) {
+        return res.status(403).json({ success: false, message: "Organization is required to update transport bookings" });
+      }
+      filter.transporter_id = req.user.organization_id;
+    }
+
+    const booking = await TransportBooking.findOne(filter);
+    if (!booking) {
+      return res.status(404).json({ success: false, message: "Transport booking not found" });
+    }
+
+    if (booking.status === nextStatus) {
+      return res.json({ success: true, message: "Transport booking status updated", data: booking });
+    }
+
+    if (!bookingStatusTransitions[booking.status]?.includes(nextStatus)) {
+      return res.status(409).json({ success: false, message: `Invalid booking status transition: ${booking.status} -> ${nextStatus}` });
+    }
+
+    booking.status = nextStatus;
+    await booking.save();
+
+    return res.json({ success: true, message: "Transport booking status updated", data: booking });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: "Failed to update transport booking status", error: error.message });
+  }
+};

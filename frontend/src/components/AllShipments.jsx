@@ -79,7 +79,7 @@ function ExpandedRow({ s }) {
           </Section>
 
           <Section title="Customer & Organisation">
-            <DetailRow label="Customer ID" value={s.customer_id} />
+            <DetailRow label="Customer ID" value={s.customer_id?.name || s.customer_id?.company_name || (typeof s.customer_id === "string" ? s.customer_id : "—")} />
             <DetailRow label="Organisation ID" value={s.organization_id} />
             <DetailRow label="Created By" value={s.created_by} />
           </Section>
@@ -257,7 +257,7 @@ export default function AllShipments() {
       (s.destination || "").toLowerCase().includes(q) ||
       (s.sender_name || "").toLowerCase().includes(q) ||
       (s.receiver_name || "").toLowerCase().includes(q) ||
-      String(s.customer_id || "").includes(q);
+      String(s.customer_id?.name || s.customer_id?.company_name || (typeof s.customer_id === "string" ? s.customer_id : "")).toLowerCase().includes(q);
     const matchesStatus =
       !statusFilter || (s.current_status || "").toLowerCase() === statusFilter.toLowerCase();
     return matchesSearch && matchesStatus;
@@ -368,7 +368,7 @@ export default function AllShipments() {
                             <div className="text-xs text-neutral-500">TRK: {s.tracking_number}</div>
                           )}
                         </td>
-                        <td className="px-4 py-4 text-sm text-neutral-600 cursor-pointer" onClick={() => setExpandedId(isExpanded ? null : s.id)}>{s.customer_id || "—"}</td>
+                        <td className="px-4 py-4 text-sm text-neutral-600 cursor-pointer" onClick={() => setExpandedId(isExpanded ? null : s.id)}>{s.customer_id?.name || s.customer_id?.company_name || (typeof s.customer_id === "string" ? s.customer_id : "—")}</td>
                         <td className="px-4 py-4 cursor-pointer" onClick={() => setExpandedId(isExpanded ? null : s.id)}>
                           <div className="text-sm font-medium text-neutral-900">{s.sender_name || "—"}</div>
                           {s.sender_city && <div className="text-xs text-neutral-400">{s.sender_city}</div>}

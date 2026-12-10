@@ -42,14 +42,11 @@ const adminSidebarItems = [
   { icon: Package, label: "Shipments", href: "/dashboard/admin-shipments" },
   { icon: Truck, label: "Fleet", href: "/dashboard/fleet" },
   { icon: MapPin, label: "Tracking", href: "/dashboard/tracking" },
-  { icon: FileText, label: "E-Way Bill", href: "#eway-bill" },
   { icon: Users, label: "Clients", href: "/dashboard/customers" },
-  { icon: Receipt, label: "Billing", href: "#billing" },
-  { icon: CalendarClock, label: "Pickup Schedule", href: "#pickup" },
-  { icon: Wallet, label: "COD Collection", href: "#cod" },
-  { icon: FileBarChart, label: "Reports", href: "#reports" },
-  { icon: Lock, label: "Access Control", href: "#access" },
-  { icon: Settings, label: "Settings", href: "#settings" },
+  { icon: ClipboardCheck, label: "POD / Deliveries", href: "/dashboard/pod" },
+  { icon: Receipt, label: "Billing", href: "/dashboard/billing/invoices" },
+  { icon: FileBarChart, label: "Reports", href: "/dashboard/reports" },
+  { icon: Settings, label: "Settings", href: "/dashboard/settings" },
 ];
 
 const customerSidebarItems = [

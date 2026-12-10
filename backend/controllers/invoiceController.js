@@ -3,6 +3,7 @@ import ShipmentCharge from "../model/ShipmentCharge.js";
 import Shipment from "../model/Shipment.js";
 import Organization from "../model/Organization.js";
 import Maintenance from "../model/Maintenance.js";
+import Payment from "../model/Payment.js";
 import { renderInvoiceTemplate } from "../template/invoiceTemplate.js";
 
 const money = (v) => Number.parseFloat(v || 0) || 0;
@@ -48,11 +49,26 @@ export const getInvoices = async (req, res) => {
       .populate("shipment_id", "shipment_number tracking_number origin destination customer_id")
       .sort({ created_at: -1 });
 
+    const invoiceIds = invoices.map((inv) => inv._id);
+    const completedPayments = invoiceIds.length
+      ? await Payment.find({ invoice_id: { $in: invoiceIds }, status: "COMPLETED" }).select("invoice_id amount")
+      : [];
+    const paidByInvoice = new Map();
+    for (const payment of completedPayments) {
+      const key = String(payment.invoice_id);
+      paidByInvoice.set(key, (paidByInvoice.get(key) || 0) + money(payment.amount));
+    }
+
     const data = invoices.map((inv) => {
       const doc = inv.toJSON();
       const s = inv.shipment_id;
+      const total = money(doc.total_amount);
+      const paid_amount = paidByInvoice.get(String(inv._id)) || 0;
+      const balance_amount = Math.max(0, total - paid_amount);
       return {
         ...doc,
+        paid_amount,
+        balance_amount,
         shipment_number: s?.shipment_number || null,
         tracking_number: s?.tracking_number || null,
         origin: s?.origin || null,
@@ -152,8 +168,11 @@ export const createInvoice = async (req, res) => {
     const discount = discount_amount === undefined ? money(c.discount_amount) : money(discount_amount);
     const total = Math.max(0, subtotal + tax - discount);
 
+    const organization = await Organization.findById(shipment.organization_id).select("invoice_prefix");
+    const invoicePrefix = String(organization?.invoice_prefix || "INV").trim() || "INV";
+
     const invoice = await Invoice.create({
-      invoice_number: `INV-${Date.now()}`,
+      invoice_number: `${invoicePrefix}-${Date.now()}`,
       shipment_id,
       customer_id: shipment.customer_id,
       organization_id: shipment.organization_id,
@@ -178,7 +197,8 @@ export const getInvoiceTemplate = async (req, res) => {
   try {
     const filter = getInvoiceReadFilter(req, req.params.id);
     const invoice = await Invoice.findOne(filter)
-      .populate("organization_id", "name")
+      .populate("organization_id", "name gst_number bank_name bank_account_number bank_ifsc address city state pincode logo")
+      .populate("customer_id", "name company_name email phone address city state pincode gst_number")
       .populate("shipment_id", "shipment_number tracking_number origin destination booking_date customer_id");
 
     if (!invoice) return res.status(404).json({ success: false, message: "Invoice not found" });
@@ -186,11 +206,26 @@ export const getInvoiceTemplate = async (req, res) => {
     const charge = (await ShipmentCharge.findOne({ shipment_id: invoice.shipment_id?._id }))?.toJSON() || {};
     const doc = invoice.toJSON();
     const org = invoice.organization_id;
+    const customer = invoice.customer_id;
     const s = invoice.shipment_id;
+
+    const orgAddressParts = [org?.address, org?.city, org?.state, org?.pincode].filter(Boolean);
+    const customerAddressParts = [customer?.address, customer?.city, customer?.state, customer?.pincode].filter(Boolean);
 
     const data = {
       ...doc,
       organization_name: org?.name || null,
+      gst_number: org?.gst_number || null,
+      bank_name: org?.bank_name || null,
+      bank_account_number: org?.bank_account_number || null,
+      bank_ifsc: org?.bank_ifsc || null,
+      address: orgAddressParts.length ? orgAddressParts.join(", ") : org?.address || null,
+      logo: org?.logo || null,
+      customer_name: customer?.company_name || customer?.name || null,
+      customer_email: customer?.email || null,
+      customer_phone: customer?.phone || null,
+      customer_address: customerAddressParts.length ? customerAddressParts.join(", ") : null,
+      customer_gst_number: customer?.gst_number || null,
       shipment_number: s?.shipment_number || null,
       tracking_number: s?.tracking_number || null,
       origin: s?.origin || null,
@@ -215,7 +250,8 @@ export const getInvoiceById = async (req, res) => {
   try {
     const filter = getInvoiceReadFilter(req, req.params.id);
     const invoice = await Invoice.findOne(filter)
-      .populate("organization_id", "name")
+      .populate("organization_id", "name gst_number bank_name bank_account_number bank_ifsc address city state pincode logo")
+      .populate("customer_id", "name company_name email phone address city state pincode gst_number")
       .populate("shipment_id", "shipment_number tracking_number origin destination booking_date customer_id");
 
     if (!invoice) return res.status(404).json({ success: false, message: "Invoice not found" });
@@ -223,11 +259,26 @@ export const getInvoiceById = async (req, res) => {
     const charge = (await ShipmentCharge.findOne({ shipment_id: invoice.shipment_id?._id }))?.toJSON() || {};
     const doc = invoice.toJSON();
     const org = invoice.organization_id;
+    const customer = invoice.customer_id;
     const s = invoice.shipment_id;
+
+    const orgAddressParts = [org?.address, org?.city, org?.state, org?.pincode].filter(Boolean);
+    const customerAddressParts = [customer?.address, customer?.city, customer?.state, customer?.pincode].filter(Boolean);
 
     const data = {
       ...doc,
       organization_name: org?.name || null,
+      gst_number: org?.gst_number || null,
+      bank_name: org?.bank_name || null,
+      bank_account_number: org?.bank_account_number || null,
+      bank_ifsc: org?.bank_ifsc || null,
+      address: orgAddressParts.length ? orgAddressParts.join(", ") : org?.address || null,
+      logo: org?.logo || null,
+      customer_name: customer?.company_name || customer?.name || null,
+      customer_email: customer?.email || null,
+      customer_phone: customer?.phone || null,
+      customer_address: customerAddressParts.length ? customerAddressParts.join(", ") : null,
+      customer_gst_number: customer?.gst_number || null,
       shipment_number: s?.shipment_number || null,
       tracking_number: s?.tracking_number || null,
       origin: s?.origin || null,

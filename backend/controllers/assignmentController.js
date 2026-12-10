@@ -5,6 +5,7 @@ import Trip from "../model/Trip.js";
 import ShipmentTracking from "../model/ShipmentTracking.js";
 import ShipmentAssignment from "../model/ShipmentAssignment.js";
 import Notification from "../model/Notification.js";
+import { validateAssignmentCompliance } from "../utils/assignmentValidation.js";
 
 const activeStatuses = ["ASSIGNED", "ACCEPTED"];
 const orgWhere = (req) => req.user?.role === "super_admin" ? {} : { organization_id: req.user?.organization_id };
@@ -70,6 +71,11 @@ export const createAssignment = async (req, res) => {
     const active = await ShipmentAssignment.findOne({ shipment_id, status: { $in: activeStatuses } });
     if (active) {
       return res.status(409).json({ success: false, message: "Shipment already has an active assignment" });
+    }
+
+    const complianceError = validateAssignmentCompliance(shipment, vehicle, driver);
+    if (complianceError) {
+      return res.status(400).json({ success: false, message: complianceError });
     }
 
     const assignment = await ShipmentAssignment.create({

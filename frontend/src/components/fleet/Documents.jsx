@@ -43,15 +43,22 @@ export default function Documents() {
 
     setSaving(true);
     try {
-      const response = await createVehicleDocument(form);
+      await createVehicleDocument(form);
       toast.success("Document successfully added");
-      setDocuments((prev) => [response.data, ...prev]);
       setForm(initialDoc);
+      await loadData();
     } catch (error) {
       toast.error(error.response?.data?.message || "Document create karne mein error aaya.");
     } finally {
       setSaving(false);
     }
+  };
+
+  const resolveVehicleNumber = (doc) => {
+    if (doc.vehicle_id?.vehicle_number) return doc.vehicle_id.vehicle_number;
+    if (doc.vehicle_number) return doc.vehicle_number;
+    const matched = vehicles.find((v) => String(v.id || v._id) === String(doc.vehicle_id?._id || doc.vehicle_id?.id || doc.vehicle_id));
+    return matched?.vehicle_number || "—";
   };
 
   return (
@@ -162,19 +169,28 @@ export default function Documents() {
                       </td>
                     </tr>
                   ) : (
-                    documents.map((doc) => (
-                      <tr key={doc.id} className="hover:bg-slate-50 transition-colors">
-                        <td className="px-4 py-4">{doc.vehicle_number || doc.vehicle_id || "—"}</td>
-                        <td className="px-4 py-4">{doc.document_type}</td>
-                        <td className="px-4 py-4">{doc.document_number}</td>
-                        <td className="px-4 py-4">{doc.expiry_date}</td>
-                        <td className="px-4 py-4">
-                          <span className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
-                            {doc.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))
+                    documents.map((doc) => {
+                      const computedStatus = doc.expiry_date && new Date(doc.expiry_date) < new Date() ? "EXPIRED" : "VALID";
+                      return (
+                        <tr key={doc.id} className="hover:bg-slate-50 transition-colors">
+                          <td className="px-4 py-4">{resolveVehicleNumber(doc)}</td>
+                          <td className="px-4 py-4">{doc.document_type}</td>
+                          <td className="px-4 py-4">{doc.document_number || "—"}</td>
+                          <td className="px-4 py-4">{doc.expiry_date ? new Date(doc.expiry_date).toLocaleDateString("en-IN") : "—"}</td>
+                          <td className="px-4 py-4">
+                            <span
+                              className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                                computedStatus === "EXPIRED"
+                                  ? "bg-red-100 text-red-700"
+                                  : "bg-emerald-100 text-emerald-700"
+                              }`}
+                            >
+                              {computedStatus}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })
                   )}
                 </tbody>
               </table>

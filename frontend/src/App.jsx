@@ -46,6 +46,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<LoginPage />} />
 
         {/* Shared dashboard route for all roles */}
         <Route
@@ -65,7 +66,7 @@ function App() {
               </ProtectedRoute>
             }
           />
-          <Route path="shipments/add" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShipmentBooking /></ProtectedRoute>} />
+          <Route path="shipments/add" element={<ProtectedRoute allowedRoles={['customer', 'organization_admin']}><CustomerShipmentBooking /></ProtectedRoute>} />
           <Route path="transport-near-me" element={<ProtectedRoute allowedRoles={['customer']}><NearMe /></ProtectedRoute>} />
           <Route path="shipments/*" element={<ProtectedRoute allowedRoles={['customer']}><Navigate replace to="/dashboard/tracking" /></ProtectedRoute>} />
           <Route
@@ -97,7 +98,7 @@ function App() {
           <Route
             path="tracking"
             element={
-              <ProtectedRoute allowedRoles={['customer']}>
+              <ProtectedRoute allowedRoles={['super_admin', 'organization_admin', 'admin', 'customer', 'driver']}>
                 <ShipmentTracking />
               </ProtectedRoute>
             }
@@ -183,18 +184,19 @@ function App() {
           
           {/* Shared Admin/Super Admin/Org Admin Routes */}
           <Route path="billing" element={<ProtectedRoute allowedRoles={['super_admin']}><SubscriptionManagement /></ProtectedRoute>} />
+          <Route path="subscriptions" element={<ProtectedRoute allowedRoles={['super_admin']}><SubscriptionManagement /></ProtectedRoute>} />
           <Route path="reports" element={<ProtectedRoute allowedRoles={['organization_admin', 'super_admin']}><Reports /></ProtectedRoute>} />
           <Route path="activity-logs" element={<ProtectedRoute allowedRoles={['super_admin']}><ActivityLogs /></ProtectedRoute>} />
           <Route path="settings" element={<ProtectedRoute allowedRoles={['organization_admin']}><Settings /></ProtectedRoute>} />
 
           {/* Org Admin Specific Routes */}
-          <Route path="pod" element={<ProtectedRoute allowedRoles={['organization_admin', 'super_admin', 'driver']}><PodDeliveries /></ProtectedRoute>} />
+          <Route path="pod" element={<ProtectedRoute allowedRoles={['organization_admin', 'super_admin', 'driver', 'customer']}><PodDeliveries /></ProtectedRoute>} />
           <Route path="notifications" element={<ProtectedRoute allowedRoles={['organization_admin', 'super_admin', 'customer', 'driver']}><Notifications /></ProtectedRoute>} />
           <Route path="operations/assignments" element={<ProtectedRoute allowedRoles={['organization_admin', 'driver']}><Assignments /></ProtectedRoute>} />
           <Route path="operations/active-trips" element={<ProtectedRoute allowedRoles={['organization_admin']}><ActiveTrips /></ProtectedRoute>} />
           <Route path="operations/live-tracking" element={<ProtectedRoute allowedRoles={['organization_admin', 'super_admin', 'driver']}><LiveTracking /></ProtectedRoute>} />
-          <Route path="billing/invoices" element={<ProtectedRoute allowedRoles={['organization_admin', 'super_admin']}><Invoices /></ProtectedRoute>} />
-          <Route path="billing/payments" element={<ProtectedRoute allowedRoles={['organization_admin', 'super_admin']}><Payments /></ProtectedRoute>} />
+          <Route path="billing/invoices" element={<ProtectedRoute allowedRoles={['organization_admin', 'super_admin', 'customer']}><Invoices /></ProtectedRoute>} />
+          <Route path="billing/payments" element={<ProtectedRoute allowedRoles={['organization_admin', 'super_admin', 'customer']}><Payments /></ProtectedRoute>} />
         </Route>
       </Routes>
     </BrowserRouter>

@@ -4,7 +4,7 @@ import Driver from "../model/Driver.js";
 import ShipmentAssignment from "../model/ShipmentAssignment.js";
 import Trip from "../model/Trip.js";
 
-const activeStatuses = ["ASSIGNED", "ACCEPTED", "IN_TRANSIT", "OUT_FOR_DELIVERY"];
+const activeStatuses = ["ASSIGNED", "ACCEPTED", "PICKED_UP", "IN_TRANSIT", "OUT_FOR_DELIVERY"];
 const optionalNumber = (value) => (value === undefined || value === null || value === "" ? null : Number(value));
 const normalizeStatus = (value) => String(value || "").trim().toUpperCase().replace(/[\s-]+/g, "_");
 
@@ -120,10 +120,14 @@ export const updateLiveLocation = async (req, res) => {
     }
 
     const currentStatus = normalizeStatus(shipment.current_status || "ASSIGNED");
-    const requestedStatus = normalizeStatus(status || (currentStatus === "ASSIGNED" ? "IN_TRANSIT" : currentStatus));
+    const requestedStatus = normalizeStatus(
+      status || (["ASSIGNED", "ACCEPTED"].includes(currentStatus) ? "IN_TRANSIT" : currentStatus)
+    );
 
     const allowedTransitions = {
       ASSIGNED: ["IN_TRANSIT"],
+      ACCEPTED: ["IN_TRANSIT", "PICKED_UP"],
+      PICKED_UP: ["PICKED_UP", "IN_TRANSIT"],
       IN_TRANSIT: ["IN_TRANSIT", "OUT_FOR_DELIVERY"],
       OUT_FOR_DELIVERY: ["OUT_FOR_DELIVERY", "DELIVERED"],
     };

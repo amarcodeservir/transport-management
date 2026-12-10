@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { loginUser } from "../../services/api.js/authService.js";
+import { loginUser, registerUser } from "../../services/api.js/authService.js";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
@@ -10,19 +10,38 @@ import {
   ArrowRight,
   User,
   CheckCircle,
+  Phone,
+  Building2,
 } from "lucide-react";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const [mode, setMode] = useState("login"); // "login" | "register"
   const [showPassword, setShowPassword] = useState(false);
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [organizationCode, setOrganizationCode] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState({});
 
+  const switchMode = (nextMode) => {
+    setMode(nextMode);
+    setErrors({});
+  };
+
   const validateForm = () => {
     const newErrors = {};
+    if (mode === "register") {
+      if (!name.trim()) {
+        newErrors.name = "Full name is required";
+      }
+      if (!organizationCode.trim()) {
+        newErrors.organization_code = "Organization code is required";
+      }
+    }
     if (!email) {
       newErrors.email = "Email is required";
     } else if (!/\S+@\S+\.\S+/.test(email)) {
@@ -37,25 +56,50 @@ export default function LoginPage() {
     return Object.keys(newErrors).length === 0;
   };
 
+  const completeLogin = (data) => {
+    if (!data.token || !data.user) {
+      throw new Error("Login response is incomplete");
+    }
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("user", JSON.stringify(data.user));
+    const role = String(data.user.role || "").trim().toLowerCase().replace(/[-\s]+/g, "_");
+    navigate(role === "customer" ? "/dashboard/tracking" : "/dashboard", { replace: true });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (validateForm()) {
-      setIsLoading(true);
-      try {
-        const data = await loginUser(email, password);
-        if (!data.token || !data.user) {
-          throw new Error("Login response is incomplete");
+    if (!validateForm()) return;
+
+    setIsLoading(true);
+    try {
+      if (mode === "register") {
+        const regData = await registerUser({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+          phone: phone.trim() || undefined,
+          organization_code: organizationCode.trim(),
+        });
+        toast.success(regData.message || "Customer account created successfully!");
+        try {
+          const loginData = await loginUser(email.trim(), password);
+          completeLogin(loginData);
+        } catch {
+          switchMode("login");
         }
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("user", JSON.stringify(data.user));
+      } else {
+        const data = await loginUser(email, password);
         toast.success(data.message || "Logged in successfully!");
-        const role = String(data.user.role || "").trim().toLowerCase().replace(/[-\s]+/g, "_");
-        navigate(role === "customer" ? "/dashboard/tracking" : "/dashboard", { replace: true });
-      } catch (error) {
-        toast.error(error.response?.data?.message || error.message || "Login failed. Please try again.");
-      } finally {
-        setIsLoading(false);
+        completeLogin(data);
       }
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message ||
+          error.message ||
+          (mode === "register" ? "Registration failed. Please try again." : "Login failed. Please try again.")
+      );
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -154,16 +198,111 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Right Panel - Login Form */}
+          {/* Right Panel - Login / Register Form */}
           <div className="login-right w-full md:w-[52%] p-8 md:p-12 flex flex-col justify-center bg-white">
             <div className="max-w-md w-full mx-auto">
-              <div className="mb-8">
+              <div className="mb-6">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#0E60A8]">Secure Portal Access</span>
-                <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mt-1">Sign In</h2>
-                <p className="text-slate-500 text-sm mt-1">Enter your registered email and password</p>
+                <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mt-1">
+                  {mode === "register" ? "Create Customer Account" : "Sign In"}
+                </h2>
+                <p className="text-slate-500 text-sm mt-1">
+                  {mode === "register"
+                    ? "Register with your organization code to book and track shipments"
+                    : "Enter your registered email and password"}
+                </p>
+
+                <div className="mt-4 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+                  <button
+                    type="button"
+                    onClick={() => switchMode("login")}
+                    className={`py-2 text-xs font-semibold rounded-lg transition ${
+                      mode === "login"
+                        ? "bg-white text-[#0E60A8] shadow-sm"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => switchMode("register")}
+                    className={`py-2 text-xs font-semibold rounded-lg transition ${
+                      mode === "register"
+                        ? "bg-white text-[#0E60A8] shadow-sm"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    Create Customer Account
+                  </button>
+                </div>
               </div>
 
-              <form onSubmit={handleSubmit} className="login-form space-y-5">
+              <form onSubmit={handleSubmit} className="login-form space-y-4">
+                {mode === "register" && (
+                  <>
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Full Name
+                      </label>
+                      <div className="relative">
+                        <input
+                          type="text"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder="e.g. Rajesh Kumar"
+                          className={`input-field w-full pl-11 pr-4 py-3 bg-slate-50 rounded-xl border ${
+                            errors.name ? "border-red-400 bg-red-50/20" : "border-slate-200"
+                          } text-slate-800 outline-none text-sm`}
+                        />
+                        <User className="input-icon absolute left-3.5 top-3.5 h-5 w-5 text-slate-400 pointer-events-none" />
+                      </div>
+                      {errors.name && (
+                        <p className="text-red-500 text-xs mt-1">{errors.name}</p>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                          Phone Number
+                        </label>
+                        <div className="relative">
+                          <input
+                            type="tel"
+                            value={phone}
+                            onChange={(e) => setPhone(e.target.value)}
+                            placeholder="e.g. 9876543210"
+                            className="input-field w-full pl-11 pr-4 py-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-800 outline-none text-sm"
+                          />
+                          <Phone className="input-icon absolute left-3.5 top-3.5 h-5 w-5 text-slate-400 pointer-events-none" />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                          Organization Code
+                        </label>
+                        <div className="relative">
+                          <input
+                            type="text"
+                            value={organizationCode}
+                            onChange={(e) => setOrganizationCode(e.target.value)}
+                            placeholder="e.g. ORG001"
+                            className={`input-field w-full pl-11 pr-4 py-3 bg-slate-50 rounded-xl border ${
+                              errors.organization_code ? "border-red-400 bg-red-50/20" : "border-slate-200"
+                            } text-slate-800 outline-none text-sm uppercase`}
+                          />
+                          <Building2 className="input-icon absolute left-3.5 top-3.5 h-5 w-5 text-slate-400 pointer-events-none" />
+                        </div>
+                        {errors.organization_code && (
+                          <p className="text-red-500 text-xs mt-1">{errors.organization_code}</p>
+                        )}
+                      </div>
+                    </div>
+                  </>
+                )}
+
                 {/* Email Field */}
                 <div>
                   <label className="block text-sm font-semibold text-slate-700 mb-1.5">
@@ -225,17 +364,19 @@ export default function LoginPage() {
                 </div>
 
                 {/* Remember Me */}
-                <div className="flex items-center justify-between pt-1">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={rememberMe}
-                      onChange={(e) => setRememberMe(e.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 text-[#0E60A8] focus:ring-[#0E60A8]"
-                    />
-                    <span className="text-xs text-slate-600 font-medium">Remember me on this device</span>
-                  </label>
-                </div>
+                {mode === "login" && (
+                  <div className="flex items-center justify-between pt-1">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={rememberMe}
+                        onChange={(e) => setRememberMe(e.target.checked)}
+                        className="h-4 w-4 rounded border-slate-300 text-[#0E60A8] focus:ring-[#0E60A8]"
+                      />
+                      <span className="text-xs text-slate-600 font-medium">Remember me on this device</span>
+                    </label>
+                  </div>
+                )}
 
                 {/* Submit Button */}
                 <button
@@ -247,7 +388,7 @@ export default function LoginPage() {
                     <div className="h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                   ) : (
                     <>
-                      <span>SIGN IN</span>
+                      <span>{mode === "register" ? "CREATE ACCOUNT" : "SIGN IN"}</span>
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </>
                   )}

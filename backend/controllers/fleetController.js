@@ -350,6 +350,9 @@ export const createTrip = async (req, res) => {
 export const getTrips = async (req, res) => {
   try {
     const filter = req.user?.role === "super_admin" ? {} : { organization_id: req.user?.organization_id };
+    if (req.query.active === "true") {
+      filter.status = { $not: /^(completed|cancelled)$/i };
+    }
     const trips = await Trip.find(filter)
       .populate("vehicle_id", "vehicle_number vehicle_type")
       .populate("driver_id", "name mobile")

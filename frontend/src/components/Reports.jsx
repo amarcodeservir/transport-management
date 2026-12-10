@@ -6,6 +6,7 @@ import {
   CalendarDays,
   CheckCircle2,
   CircleDollarSign,
+  Download,
   FileText,
   Loader2,
   MapPin,
@@ -19,7 +20,7 @@ import {
 } from "lucide-react";
 import React from "react"
 import toast from "react-hot-toast";
-import { getReportSummary } from "../services/api.js/reportService";
+import { getReportSummary, exportReportCsv } from "../services/api.js/reportService";
 
 const currency = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -61,6 +62,7 @@ export default function Reports() {
   const [draftRange, setDraftRange] = useState(initialRange);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -80,6 +82,25 @@ export default function Reports() {
     if (!draftRange.from || !draftRange.to) return toast.error("Report ki from aur to date select karein.");
     if (draftRange.from > draftRange.to) return toast.error("From date, to date se pehle honi chahiye.");
     setRange({ ...draftRange });
+  };
+
+  const handleExportCsv = async () => {
+    setExporting(true);
+    try {
+      const blob = await exportReportCsv(range);
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `transport-report-${range.from}-to-${range.to}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "CSV export nahi hua");
+    } finally {
+      setExporting(false);
+    }
   };
 
   const kpis = data?.kpis || {};
@@ -115,7 +136,7 @@ export default function Reports() {
             <p className="mt-1 max-w-xl text-sm leading-6 text-slate-500">Shipment operations, delivery performance aur billing collections ko ek consolidated view me analyze karein.</p>
             <div className="mt-2 flex items-center gap-2 text-sm font-medium text-slate-500"><CalendarDays size={16} className="text-orange-500" /> {dateLabel(range.from)} <ArrowRight size={14} className="text-slate-400" /> {dateLabel(range.to)}</div>
           </div>
-          <div className="print:hidden flex flex-wrap gap-2"><button type="button" disabled={loading} onClick={load} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-50"><RefreshCw size={16} className={loading ? "animate-spin" : ""} /> Refresh</button><button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-orange-600"><Printer size={16} /> Print Report</button></div>
+          <div className="print:hidden flex flex-wrap gap-2"><button type="button" disabled={loading} onClick={load} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-50"><RefreshCw size={16} className={loading ? "animate-spin" : ""} /> Refresh</button><button type="button" disabled={exporting || loading} onClick={handleExportCsv} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-50">{exporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />} Export CSV</button><button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-orange-600"><Printer size={16} /> Print Report</button></div>
         </section>
 
         <section className="print:hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
