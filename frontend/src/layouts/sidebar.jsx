@@ -16,7 +16,6 @@ import {
   LayoutDashboard,
   Lock,
   MapPin,
-  Menu,
   Package,
   PlusCircle,
   Receipt,
@@ -172,7 +171,7 @@ export default function Sidebar({
     const handleClickOutside = (e) => {
       if (window.innerWidth < 1024 && isMobileOpen) {
         const sidebar = document.getElementById("sidebar");
-        const toggleBtn = document.getElementById("mobile-sidebar-toggle");
+        const toggleBtn = document.getElementById("sidebar-menu-toggle");
         if (sidebar && !sidebar.contains(e.target) && (!toggleBtn || !toggleBtn.contains(e.target))) {
           setIsMobileOpen(false);
         }
@@ -341,27 +340,12 @@ export default function Sidebar({
         />
       )}
 
-      {/* Mobile toggle button — shown only when drawer is closed */}
-      {!isMobileOpen && (
-        <button
-          id="mobile-sidebar-toggle"
-          type="button"
-          onClick={() => setIsMobileOpen(true)}
-          aria-label="Open navigation menu"
-          aria-expanded={false}
-          aria-controls="sidebar"
-          className="lg:hidden fixed top-4 left-4 z-50 inline-flex items-center justify-center p-2.5 rounded-lg bg-[#1B2A5B] text-white hover:bg-[#1B2A5B]/90 transition-all cursor-pointer"
-        >
-          <Menu size={20} />
-        </button>
-      )}
-
       {/* Sidebar */}
       <aside
         id="sidebar"
         data-sidebar-theme={isDarkSidebar ? "dark" : "light"}
         style={{ width: collapsed ? 72 : 260 }}
-        className={`fixed top-0 left-0 z-40 h-screen flex flex-col bg-white text-slate-900 border-r border-slate-200 transition-all duration-300 ${
+        className={`fixed top-0 left-0 z-40 h-dvh flex flex-col bg-white text-slate-900 border-r border-slate-200 transition-all duration-300 ${
           collapsed ? "overflow-hidden lg:overflow-visible" : "overflow-hidden"
         } ${
           isMobileOpen ? "translate-x-0 sidebar-enter" : "-translate-x-full lg:translate-x-0"

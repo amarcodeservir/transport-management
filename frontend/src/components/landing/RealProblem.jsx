@@ -93,7 +93,6 @@ export default function ProblemSection() {
           background: #ffffff;
           border: 1px solid #E2E8F0;
           border-top: 3px solid var(--ps-accent);
-          padding: 1.5rem;
           transition: transform 0.25s cubic-bezier(0.16,1,0.3,1), border-color 0.25s ease;
         }
         .ps-card:hover {
@@ -110,7 +109,7 @@ export default function ProblemSection() {
       <section
         id="problem"
         ref={ref}
-        className={`relative w-full overflow-hidden bg-white px-5 py-14 sm:px-8 sm:py-16 ${active ? "ps-active" : ""}`}
+        className={`relative w-full overflow-hidden bg-white py-14 sm:py-16 ${active ? "ps-active" : ""}`}
       >
         {/* dotted texture */}
         <div
@@ -122,7 +121,7 @@ export default function ProblemSection() {
           }}
         />
 
-        <div className="relative mx-auto max-w-6xl">
+        <div className="relative mx-auto w-full max-w-7xl px-5 sm:px-8">
           {/* Eyebrow badge */}
           <div className="ps-item flex justify-center" style={{ animationDelay: "0.02s" }}>
             <span className="inline-flex items-center gap-2.5 rounded-full border border-amber-200 bg-amber-50 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#B4680F]">
@@ -157,13 +156,13 @@ export default function ProblemSection() {
           </p>
 
           {/* Cards */}
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
             {PROBLEMS.map((p, i) => {
               const Icon = p.icon;
               return (
                 <div
                   key={p.title}
-                  className="ps-item ps-card"
+                  className="ps-item ps-card p-5 lg:p-6"
                   style={{
                     animationDelay: `${0.26 + i * 0.1}s`,
                     "--ps-accent": p.accent,
@@ -184,7 +183,7 @@ export default function ProblemSection() {
                   </p>
 
                   <span className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-[12px] font-medium text-rose-700">
-                    <AlertTriangle className="h-3.5 w-3.5" />
+                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                     {p.tag}
                   </span>
                 </div>

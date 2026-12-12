@@ -113,7 +113,7 @@ export default function Organizations() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 p-6">
+    <div className="mx-auto max-w-[1600px] space-y-6 p-4 sm:p-6 lg:p-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Organizations</h1>
@@ -153,7 +153,7 @@ export default function Organizations() {
           </div>
         ) : (
           <div tabIndex={0} role="region" aria-label="Organizations table" className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
+            <table className="w-full min-w-[720px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50">
                   <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Company</th>
@@ -219,8 +219,8 @@ export default function Organizations() {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 pt-20 backdrop-blur-sm">
-          <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/40 p-3 sm:p-5 backdrop-blur-sm">
+          <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white">
             <div className="flex items-center justify-between border-b border-slate-100 p-6">
               <h2 className="text-xl font-bold text-slate-800">
                 {isEditMode ? "Edit Organization" : "Create New Organization"}
@@ -230,7 +230,7 @@ export default function Organizations() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="max-h-[70vh] overflow-y-auto p-6">
+            <form onSubmit={handleSubmit} className="p-6">
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                 <div className="flex flex-col gap-1.5 md:col-span-2">
                   <label className="text-sm font-medium text-slate-700">Company Name *</label>

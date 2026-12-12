@@ -26,7 +26,7 @@ const TRUST_BADGES = [
 --------------------------------------------------------- */
 function TransportGraphic() {
   return (
-    <div className="relative mx-auto h-[340px] w-[340px] lg:h-[400px] lg:w-[400px]">
+    <div className="relative mx-auto h-[340px] w-[340px] lg:h-[380px] lg:w-[380px] xl:h-[440px] xl:w-[440px]">
       {/* soft glow behind the whole cluster */}
       <div className="absolute inset-0 rounded-full bg-[#F7941D]/10 blur-[70px]" />
 
@@ -161,10 +161,10 @@ export default function Hero({ onOpenDemo }) {
           100% { transform: translateY(-140px) translateX(20px); opacity: 0; }
         }
         @keyframes lh-truck-move {
-          0%   { left: -6%; opacity: 0; }
+          0%   { left: 0%; opacity: 0; }
           8%   { opacity: 1; }
           92%  { opacity: 1; }
-          100% { left: 96%; opacity: 0; }
+          100% { left: calc(100% - 32px); opacity: 0; }
         }
         @keyframes lh-rail-dash {
           to { stroke-dashoffset: -24; }
@@ -274,8 +274,11 @@ export default function Hero({ onOpenDemo }) {
           />
         </div>
 
-        {/* Left-side transport route graphic — aligned to x=12 centerline */}
-        <div className="pointer-events-none absolute bottom-4 left-2 top-[76px] z-0 hidden w-6 lg:block" aria-hidden="true">
+        {/* Left-side transport route graphic — aligned to x=12 centerline in wide-screen gutter */}
+        <div
+          className="pointer-events-none absolute bottom-4 left-[max(0.75rem,calc(50%-42.5rem))] top-[76px] z-0 hidden w-6 min-[1360px]:block"
+          aria-hidden="true"
+        >
           <svg className="absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 24 480" preserveAspectRatio="none">
             <line
               x1="12"
@@ -307,18 +310,18 @@ export default function Hero({ onOpenDemo }) {
           </div>
         </div>
 
-        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center gap-10 px-5 py-6 sm:px-8 sm:py-10 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
-          <div className="max-w-3xl">
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center gap-10 px-5 py-6 sm:px-8 sm:py-10 lg:flex-row lg:items-center lg:justify-between lg:gap-8 xl:gap-10">
+          <div className="min-w-0 max-w-3xl flex-1">
             <div
-              className="lh-item mb-5 inline-flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#B4680F]"
+              className="lh-item mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-center text-xs font-bold uppercase leading-snug tracking-[0.08em] text-[#B4680F] sm:gap-2.5 sm:px-4 sm:text-left sm:tracking-[0.12em]"
               style={{ animationDelay: "0s" }}
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-[#F7941D]" />
-              Trusted by 100+ logistics companies since 2008
-              <span className="h-1.5 w-1.5 rounded-full bg-[#F7941D]" />
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F7941D]" />
+              <span>Trusted by 100+ logistics companies since 2008</span>
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F7941D]" />
             </div>
 
-            <h1 className="font-sans text-[1.85rem] font-extrabold leading-[1.15] tracking-tight text-[#1B2A5B] sm:text-[2.35rem] lg:text-[2.85rem]">
+            <h1 className="font-sans text-[1.85rem] font-extrabold leading-[1.15] tracking-tight text-[#1B2A5B] sm:text-[2.35rem] lg:text-[2.45rem] xl:text-[2.85rem]">
               <span className="lh-item block" style={{ animationDelay: "0.05s" }}>
                 Replace Spreadsheets
               </span>
@@ -390,23 +393,25 @@ export default function Hero({ onOpenDemo }) {
 
         {/* Animated truck-on-route graphic */}
         <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 hidden sm:block" aria-hidden="true">
-          <div className="relative mx-auto h-8 w-full max-w-md sm:max-w-lg lg:ml-8 lg:mr-auto">
-            <svg className="absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 400 20">
-              <line
-                x1="0"
-                y1="10"
-                x2="400"
-                y2="10"
-                stroke="#F7941D"
-                strokeWidth="2"
-                strokeLinecap="round"
-                className="lh-dash-line"
-                opacity="0.45"
-              />
-            </svg>
-            <div className="lh-truck absolute top-1/2 -translate-y-1/2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#F7941D]">
-                <Truck className="h-4 w-4 text-white" strokeWidth={2.5} />
+          <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+            <div className="relative mx-auto h-8 w-full max-w-md sm:max-w-lg lg:mx-0">
+              <svg className="absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 400 20">
+                <line
+                  x1="0"
+                  y1="10"
+                  x2="400"
+                  y2="10"
+                  stroke="#F7941D"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  className="lh-dash-line"
+                  opacity="0.45"
+                />
+              </svg>
+              <div className="lh-truck absolute top-1/2 -translate-y-1/2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#F7941D]">
+                  <Truck className="h-4 w-4 text-white" strokeWidth={2.5} />
+                </div>
               </div>
             </div>
           </div>

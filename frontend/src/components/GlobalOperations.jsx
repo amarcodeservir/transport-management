@@ -81,8 +81,9 @@ export default function GlobalOperations() {
   ];
 
   return (
-    <div className="min-h-full space-y-6 bg-slate-50 p-6 md:p-8">
-      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+    <div className="min-h-full bg-slate-50 p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-[1600px] space-y-6">
+        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-500">Super Admin Control</p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">Global Operations</h1>
@@ -98,7 +99,7 @@ export default function GlobalOperations() {
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {cards.map(([label, value]) => (
           <div key={label} className="rounded-2xl border border-slate-200 bg-white p-5">
             <div className="text-2xl font-bold tabular-nums text-slate-900">{value}</div>
@@ -109,13 +110,13 @@ export default function GlobalOperations() {
 
       <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 lg:flex-row">
         <input
-          className="flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm outline-none focus:border-orange-400 focus:bg-white"
+          className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm outline-none focus:border-orange-400 focus:bg-white"
           placeholder="Search shipment, tracking, or organization..."
           value={filters.search}
           onChange={(e) => setFilters({ ...filters, search: e.target.value })}
         />
         <select
-          className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm"
+          className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm lg:w-auto lg:max-w-xs"
           value={filters.organization_id}
           onChange={(e) => setFilters({ ...filters, organization_id: e.target.value })}
         >
@@ -127,7 +128,7 @@ export default function GlobalOperations() {
           ))}
         </select>
         <select
-          className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm"
+          className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm lg:w-auto"
           value={filters.status}
           onChange={(e) => setFilters({ ...filters, status: e.target.value })}
         >
@@ -146,7 +147,7 @@ export default function GlobalOperations() {
           <p className="mt-0.5 text-xs text-slate-500">Global shipment statuses, organizations, routes, and assignments.</p>
         </div>
         <div tabIndex={0} role="region" aria-label="Global operations table" className="overflow-x-auto">
-          <table className="min-w-full text-sm">
+          <table className="w-full min-w-[780px] text-sm">
             <thead className="border-b border-slate-200 bg-slate-50/80">
               <tr>
                 {["Shipment", "Organization", "Route", "Vehicle / Driver", "Dates", "Status"].map((h) => (
@@ -214,6 +215,7 @@ export default function GlobalOperations() {
             </tbody>
           </table>
         </div>
+      </div>
       </div>
     </div>
   );

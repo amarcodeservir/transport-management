@@ -119,7 +119,7 @@ function OrganizationCard({ organization, expanded, onToggle, onFocus }) {
   return (
     <article className={`overflow-hidden rounded-2xl bg-white border transition ${expanded ? "border-orange-300" : "border-slate-200/90 hover:border-slate-300"}`}>
       <div className="p-5">
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-orange-50 to-slate-100 text-lg font-bold text-orange-600 ring-1 ring-slate-200/60">
               {logo ? <img src={logo} alt="" className="h-full w-full object-contain p-1" /> : organization.name?.charAt(0)?.toUpperCase()}
@@ -228,14 +228,14 @@ function OrganizationPortfolio({ organizations, onFocusOrganization, onManageOrg
         <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
           <div><div className="flex items-center gap-2"><span className="rounded-lg bg-orange-50 p-2 text-orange-600"><Building2 size={18} /></span><div><h2 className="text-lg font-bold text-slate-900">Organization 360° Overview</h2><p className="text-xs text-slate-500">Contacts, plans, users, fleet, operations, and billing in one unified view.</p></div></div></div>
           <div className="flex flex-col gap-2 sm:flex-row">
-            <div className="relative min-w-64"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search organization, admin, city..." className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-orange-300 focus:bg-white focus:ring-4 focus:ring-orange-50" /></div>
+            <div className="relative w-full sm:w-auto sm:min-w-64"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search organization, admin, city..." className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-orange-300 focus:bg-white focus:ring-4 focus:ring-orange-50" /></div>
             <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-600 outline-none focus:border-orange-300"><option value="ALL">All statuses</option><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select>
             <button type="button" onClick={onManageOrganizations} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">Manage <ExternalLink size={14} /></button>
           </div>
         </div>
       </div>
       <div className="bg-slate-50/60 p-4 lg:p-5">
-        <div className="mb-3 flex items-center justify-between text-xs text-slate-500"><span className="tabular-nums"><strong className="text-slate-700">{filteredOrganizations.length}</strong> of {organizations.length} organizations</span><span>Select Complete details for registration and financial records</span></div>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"><span className="tabular-nums"><strong className="text-slate-700">{filteredOrganizations.length}</strong> of {organizations.length} organizations</span><span>Select Complete details for registration and financial records</span></div>
         {filteredOrganizations.length ? <div className="grid grid-cols-1 gap-4">{filteredOrganizations.map((organization) => <OrganizationCard key={organization.id} organization={organization} expanded={expandedId === organization.id} onToggle={() => setExpandedId((current) => current === organization.id ? null : organization.id)} onFocus={() => onFocusOrganization(organization.id)} />)}</div> : <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-14 text-center"><Building2 className="mx-auto text-slate-300" size={30} /><p className="mt-3 font-semibold text-slate-700">No organizations found</p><p className="mt-1 text-sm text-slate-400">Try adjusting your search query or status filter.</p></div>}
       </div>
     </section>
@@ -425,16 +425,16 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-full bg-slate-50 p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-7xl space-y-6">
+      <div className="mx-auto max-w-[1600px] space-y-6">
         {isSuperAdmin ? <section className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div><div className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-orange-500"><Globe2 size={14} /> Super Admin Command Center</div><h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">{selectedOrganizationId ? organizationName : "Organization Network"}</h1><p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">Monitor tenant health, operations, fleet readiness, subscriptions, and collections from one unified command center.</p></div>
-          <div className="flex flex-col gap-2 sm:flex-row"><select aria-label="Dashboard organization" value={selectedOrganizationId} onChange={(event) => setSelectedOrganizationId(event.target.value)} className="min-w-56 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 outline-none focus:border-orange-300"><option value="">All Organizations</option>{organizations.map((organization) => <option key={organization.id} value={organization.id}>{organization.name} ({organization.code})</option>)}</select><button onClick={loadDashboard} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-orange-200 hover:text-orange-600 cursor-pointer"><RefreshCw size={15} /> Refresh data</button></div>
+          <div className="flex flex-col gap-2 sm:flex-row"><select aria-label="Dashboard organization" value={selectedOrganizationId} onChange={(event) => setSelectedOrganizationId(event.target.value)} className="w-full sm:w-auto sm:min-w-56 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 outline-none focus:border-orange-300"><option value="">All Organizations</option>{organizations.map((organization) => <option key={organization.id} value={organization.id}>{organization.name} ({organization.code})</option>)}</select><button onClick={loadDashboard} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-orange-200 hover:text-orange-600 cursor-pointer"><RefreshCw size={15} /> Refresh data</button></div>
         </section> : <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-500">{isCustomer ? "Customer Portal" : isDriver ? "My Assigned Deliveries" : "Organization Control Center"}</p><h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">{organizationName}</h1><p className="mt-1 text-sm text-slate-500">Live logistics status, pending operational queue, and financial overview.</p></div>
           <button onClick={loadDashboard} className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 hover:text-orange-600 cursor-pointer"><RefreshCw size={15} /> Refresh</button>
         </div>}
 
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {dashboardCards.map((card) => <StatCard key={card.label} {...card} />)}
         </div>
 
@@ -486,7 +486,7 @@ export default function Dashboard() {
 
             <section className="rounded-2xl border border-slate-200/90 bg-white p-5">
               <h2 className="font-semibold text-slate-900">Fleet Readiness</h2><p className="mb-4 text-xs text-slate-500">Resources available for new assignments</p>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
                 <StatCard compact label="Vehicles" value={`${data?.availableVehicles || 0}/${data?.vehicles || 0}`} icon={Truck} tone="orange" />
                 <StatCard compact label="Drivers" value={`${data?.availableDrivers || 0}/${data?.drivers || 0}`} icon={UserRound} tone="blue" />
               </div>
@@ -507,7 +507,7 @@ export default function Dashboard() {
         )}
 
         <section className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white">
-          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4"><div><h2 className="font-semibold text-slate-900">Recent Shipments</h2><p className="text-xs text-slate-500">Latest operational activity</p></div><button onClick={() => navigate(isCustomer ? "/dashboard/tracking" : isDriver ? "/dashboard/operations/live-tracking" : isOrganizationAdmin ? "/dashboard/organization/shipments/all" : "/dashboard/global-operations")} className="text-sm font-semibold text-orange-600 hover:underline cursor-pointer">View all</button></div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4"><div><h2 className="font-semibold text-slate-900">Recent Shipments</h2><p className="text-xs text-slate-500">Latest operational activity</p></div><button onClick={() => navigate(isCustomer ? "/dashboard/tracking" : isDriver ? "/dashboard/operations/live-tracking" : isOrganizationAdmin ? "/dashboard/organization/shipments/all" : "/dashboard/global-operations")} className="text-sm font-semibold text-orange-600 hover:underline cursor-pointer">View all</button></div>
           <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-sm"><thead className="bg-slate-50 border-b border-slate-100 text-xs uppercase tracking-wider text-slate-500"><tr><th className="px-5 py-3">Shipment</th><th className="px-5 py-3">Customer</th><th className="px-5 py-3">Route</th><th className="px-5 py-3">Booking</th><th className="px-5 py-3">Expected</th><th className="px-5 py-3">Status</th></tr></thead><tbody className="divide-y divide-slate-100">{(data?.recentShipments || []).map((shipment) => <tr key={shipment.id} className="hover:bg-slate-50"><td className="px-5 py-4"><p className="font-semibold text-slate-800 tabular-nums">{shipment.shipment_number}</p><p className="text-xs text-slate-400 tabular-nums">{shipment.tracking_number || "No tracking number"}</p></td><td className="px-5 py-4 text-slate-600">{shipment.customer_name || shipment.company_name || user?.name || "-"}</td><td className="px-5 py-4 text-slate-600">{shipment.origin || "-"} → {shipment.destination || "-"}</td><td className="px-5 py-4 text-slate-500 tabular-nums">{formatDate(shipment.booking_date)}</td><td className="px-5 py-4 text-slate-500 tabular-nums">{formatDate(shipment.expected_delivery_date)}</td><td className="px-5 py-4"><span className="rounded-full px-2.5 py-1 text-xs font-semibold" style={{ color: STATUS_COLORS[shipment.current_status] || "#475569", backgroundColor: `${STATUS_COLORS[shipment.current_status] || "#94a3b8"}18` }}>{labelStatus(shipment.current_status)}</span></td></tr>)}{!(data?.recentShipments || []).length && <tr><td colSpan="6" className="px-5 py-12 text-center text-slate-400">No shipments available yet.</td></tr>}</tbody></table></div>
         </section>
       </div>

@@ -88,14 +88,15 @@ export default function SubscriptionManagement() {
   ];
 
   return (
-    <div className="min-h-full space-y-6 bg-slate-50 p-4 sm:p-6 lg:p-8">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-500">Super Admin Control</p>
-        <h1 className="mt-1.5 text-3xl font-bold tracking-tight text-slate-900">Billing & Subscriptions</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Manage organization plans, validity dates, usage limits, and access statuses.
-        </p>
-      </div>
+    <div className="min-h-full bg-slate-50 p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-[1600px] space-y-6">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-500">Super Admin Control</p>
+          <h1 className="mt-1.5 text-3xl font-bold tracking-tight text-slate-900">Billing & Subscriptions</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Manage organization plans, validity dates, usage limits, and access statuses.
+          </p>
+        </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => {
@@ -129,7 +130,7 @@ export default function SubscriptionManagement() {
         <select
           value={filters.status}
           onChange={(event) => setFilters((previous) => ({ ...previous, status: event.target.value }))}
-          className="min-w-48 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 outline-none focus:border-orange-300"
+          className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 outline-none focus:border-orange-300 md:w-auto md:min-w-48"
         >
           <option value="">All subscription statuses</option>
           {["TRIAL", "ACTIVE", "PAST_DUE", "SUSPENDED", "CANCELLED", "EXPIRED"].map((status) => (
@@ -142,7 +143,7 @@ export default function SubscriptionManagement() {
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div tabIndex={0} role="region" aria-label="Subscriptions table" className="overflow-x-auto">
-          <table className="min-w-full text-sm">
+          <table className="w-full min-w-[760px] text-sm">
             <thead className="border-b border-slate-200 bg-slate-50/80">
               <tr>
                 {["Organization", "Plan", "Validity", "Limits", "Price", "Action"].map((heading) => (
@@ -221,9 +222,11 @@ export default function SubscriptionManagement() {
         </div>
       </div>
 
+      </div>
+
       {editing && form && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4 py-8 backdrop-blur-[1px]">
-          <form onSubmit={save} className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-900/50 p-3 sm:p-5 backdrop-blur-[1px]">
+          <form onSubmit={save} className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white">
             <div className="flex items-start justify-between border-b border-slate-100 px-6 py-5">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-orange-500">Manage Subscription</p>
@@ -239,7 +242,7 @@ export default function SubscriptionManagement() {
                 <X size={19} />
               </button>
             </div>
-            <div className="grid max-h-[65vh] grid-cols-1 gap-4 overflow-y-auto p-6 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 p-6 sm:grid-cols-2">
               <label className="text-sm font-medium text-slate-700">
                 Plan
                 <select name="plan" value={form.plan} onChange={change} className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5">

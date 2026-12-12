@@ -113,7 +113,7 @@ export default function ActiveTrips() {
 
   return (
     <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="max-w-[1600px] mx-auto space-y-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">Active Trips</h1>
@@ -171,7 +171,7 @@ export default function ActiveTrips() {
 
         <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left">
+            <table className="w-full min-w-[720px] text-left">
               <thead className="bg-slate-50 border-b border-slate-200">
                 <tr>
                   {["Trip / Shipment", "Vehicle", "Driver", "Route", "Start Date", "Status", "Action"].map((h) => (

@@ -47,14 +47,15 @@ export default function ActivityLogs() {
   ];
 
   return (
-    <div className="min-h-full space-y-6 bg-slate-50 p-4 sm:p-6 lg:p-8">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-500">Security & Governance</p>
-        <h1 className="mt-1.5 text-3xl font-bold tracking-tight text-slate-900">Activity Logs</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Audit trail of Super Admin actions and organization-level changes.
-        </p>
-      </div>
+    <div className="min-h-full bg-slate-50 p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-[1600px] space-y-6">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-500">Security & Governance</p>
+          <h1 className="mt-1.5 text-3xl font-bold tracking-tight text-slate-900">Activity Logs</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Audit trail of Super Admin actions and organization-level changes.
+          </p>
+        </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => {
@@ -75,8 +76,8 @@ export default function ActivityLogs() {
         })}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-3 lg:grid-cols-[1fr_220px_220px_160px_160px]">
-        <div className="relative">
+      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[minmax(220px,1fr)_190px_190px_150px_150px]">
+        <div className="relative min-w-0 sm:col-span-2 lg:col-span-1">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={17} />
           <input
             value={filters.search}
@@ -88,7 +89,7 @@ export default function ActivityLogs() {
         <select
           value={filters.organization_id}
           onChange={(event) => setFilters((previous) => ({ ...previous, organization_id: event.target.value }))}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm"
+          className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm"
         >
           <option value="">All organizations</option>
           {data.organizations.map((organization) => (
@@ -100,7 +101,7 @@ export default function ActivityLogs() {
         <select
           value={filters.action}
           onChange={(event) => setFilters((previous) => ({ ...previous, action: event.target.value }))}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm"
+          className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm"
         >
           <option value="">All actions</option>
           {data.actions.map((action) => (
@@ -114,20 +115,20 @@ export default function ActivityLogs() {
           aria-label="From date"
           value={filters.from}
           onChange={(event) => setFilters((previous) => ({ ...previous, from: event.target.value }))}
-          className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm tabular-nums"
+          className="w-full min-w-0 rounded-xl border border-slate-200 px-3 py-2.5 text-sm tabular-nums"
         />
         <input
           type="date"
           aria-label="To date"
           value={filters.to}
           onChange={(event) => setFilters((previous) => ({ ...previous, to: event.target.value }))}
-          className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm tabular-nums"
+          className="w-full min-w-0 rounded-xl border border-slate-200 px-3 py-2.5 text-sm tabular-nums"
         />
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div tabIndex={0} role="region" aria-label="Activity logs table" className="overflow-x-auto">
-          <table className="min-w-full text-sm">
+          <table className="w-full min-w-[780px] text-sm">
             <thead className="border-b border-slate-200 bg-slate-50/80">
               <tr>
                 {["Time", "Action", "Description", "Organization", "Actor"].map((heading) => (
@@ -200,6 +201,7 @@ export default function ActivityLogs() {
             </tbody>
           </table>
         </div>
+      </div>
       </div>
     </div>
   );

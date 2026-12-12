@@ -244,7 +244,7 @@ export default function Payments() {
   const paymentModal = open
     ? createPortal(
         <div
-          className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-slate-950/60 p-4 py-8 backdrop-blur-sm sm:items-center"
+          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 sm:p-5 backdrop-blur-sm"
           onClick={(event) => {
             if (event.target === event.currentTarget) closeModal();
           }}
@@ -254,7 +254,7 @@ export default function Payments() {
             aria-modal="true"
             aria-labelledby={paymentModalTitleId}
             onSubmit={save}
-            className="w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white"
+            className="flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white"
           >
             <div className="border-b border-slate-100 bg-white px-6 py-5 sm:px-7">
               <div className="flex items-start justify-between gap-4">
@@ -279,7 +279,7 @@ export default function Payments() {
               </div>
             </div>
 
-            <div className="max-h-[72vh] space-y-5 overflow-y-auto p-6 sm:p-7">
+            <div className="flex-1 space-y-5 overflow-y-auto p-6 sm:p-7">
               <label className="block">
                 <span className="mb-2 flex items-center gap-2 text-sm font-bold text-slate-700">
                   <FileText size={16} className="text-orange-500" /> Invoice *
@@ -466,7 +466,7 @@ export default function Payments() {
     !isCustomer && pendingDelete
       ? createPortal(
           <div
-            className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 sm:p-5 backdrop-blur-sm"
             onClick={(event) => {
               if (event.target === event.currentTarget && !deleting) setPendingDelete(null);
             }}
@@ -475,7 +475,7 @@ export default function Payments() {
               role="dialog"
               aria-modal="true"
               aria-labelledby={deleteModalTitleId}
-              className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center"
+              className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 text-center"
             >
               <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-red-200 bg-red-50 text-red-600">
                 <AlertTriangle size={26} />
@@ -512,7 +512,7 @@ export default function Payments() {
 
   return (
     <div className="min-h-full bg-slate-50 p-4 sm:p-6 lg:p-8" aria-labelledby={paymentsTitleId}>
-      <div className="mx-auto max-w-[1500px] space-y-6">
+      <div className="mx-auto max-w-[1600px] space-y-6">
         <section className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-orange-500">
@@ -566,7 +566,7 @@ export default function Payments() {
                 onChange={(event) => setQuery(event.target.value)}
               />
             </label>
-            <div className="relative min-w-48">
+            <div className="relative w-full md:w-auto md:min-w-48">
               <select
                 className="w-full appearance-none rounded-xl border border-slate-200 bg-white px-4 py-3 pr-10 text-sm font-medium text-slate-700 outline-none transition focus:border-orange-400"
                 value={method}

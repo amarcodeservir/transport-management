@@ -259,7 +259,7 @@ export default function Assignments() {
 
   return (
     <div className="min-h-full bg-slate-50 p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-7xl space-y-6">
+      <div className="mx-auto max-w-[1600px] space-y-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-500">Step 3 · Assignment</p>
@@ -504,13 +504,13 @@ export default function Assignments() {
       </div>
 
       {showCreate && !isDriver && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-3 sm:p-5">
           <form
             onSubmit={submit}
             role="dialog"
             aria-modal="true"
             aria-labelledby="create-assignment-title"
-            className="ui-modal max-h-[90vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6"
+            className="ui-modal max-h-[90dvh] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6"
           >
             <div className="flex items-start justify-between">
               <div>

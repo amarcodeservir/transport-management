@@ -146,9 +146,9 @@ export default function DemoRequestModal({ isOpen, onClose }) {
       ref={dialogRef}
       {...{ closedby: "any" }}
       aria-labelledby={titleId}
-      className="ui-modal m-auto w-[min(100%-2rem,32rem)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-900"
+      className="ui-modal m-auto max-h-[90dvh] w-[min(100%-2rem,32rem)] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-0 text-slate-900"
     >
-      <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5">
+      <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6 sm:py-5">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#F7941D]/30 bg-[#F7941D]/10 text-[#F7941D]">
             <Video className="h-5 w-5" />
@@ -231,7 +231,7 @@ export default function DemoRequestModal({ isOpen, onClose }) {
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} noValidate className="space-y-4 px-6 py-5">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4 px-5 py-4 sm:px-6 sm:py-5">
           <p className="text-sm text-slate-600">
             See LR/AWB booking, E-Way Bill automation, branch visibility, and GST billing tailored to your fleet.
           </p>

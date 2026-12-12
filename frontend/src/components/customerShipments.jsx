@@ -416,8 +416,8 @@ export default function CustomerShipments() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6 lg:p-10 font-sans">
-      <div className="max-w-6xl mx-auto space-y-8">
+    <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8 font-sans">
+      <div className="max-w-[1600px] mx-auto space-y-8">
         <div>
           <h1 className="text-3xl font-bold text-black tracking-tight">Create Shipment</h1>
           <p className="text-slate-500 mt-2 text-sm">
@@ -455,7 +455,7 @@ export default function CustomerShipments() {
             ))}
           </div>
 
-          <form onSubmit={handleSubmit} className="p-6 md:p-8">
+          <form onSubmit={handleSubmit} className="p-4 sm:p-6 md:p-8">
             <div className="min-h-[400px]">
               {currentStep === 0 && (
                 <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
@@ -720,7 +720,7 @@ export default function CustomerShipments() {
               )}
             </div>
 
-            <div className="mt-8 pt-6 border-t border-[#f18d1c] flex items-center justify-between">
+            <div className="mt-8 pt-6 border-t border-[#f18d1c] flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={prevStep}

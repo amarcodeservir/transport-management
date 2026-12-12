@@ -254,13 +254,13 @@ export default function ShipmentTracking() {
 
   const paymentModal = selectedInvoice
     ? createPortal(
-        <div className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 sm:p-5 backdrop-blur-sm">
           <form
             onSubmit={submitPayment}
             role="dialog"
             aria-modal="true"
             aria-labelledby="pay-invoice-title"
-            className="ui-modal w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white"
+            className="ui-modal max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white"
           >
             <div className="flex items-start justify-between border-b border-slate-100 px-6 py-5">
               <div>
@@ -364,7 +364,7 @@ export default function ShipmentTracking() {
   return (
     <React.Fragment>
       <div className="min-h-full bg-slate-50 p-4 sm:p-6 lg:p-8">
-        <div className="mx-auto max-w-7xl space-y-6">
+        <div className="mx-auto max-w-[1600px] space-y-6">
           <section>
             <p className="mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-orange-500">
               <MapPin size={14} /> Customer tracking
@@ -460,7 +460,7 @@ export default function ShipmentTracking() {
                       </span>
                     </div>
 
-                    <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5">
+                    <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                       <div>
                         <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-400">
                           <MapPin size={13} /> Route

@@ -109,17 +109,17 @@ function IndustriesWeServe() {
       <section
         id="industries"
         ref={ref}
-        className={`w-full bg-white px-5 py-16 sm:px-8 sm:py-20 ${active ? "iw-active" : ""}`}
+        className={`w-full bg-white py-16 sm:py-20 ${active ? "iw-active" : ""}`}
       >
-        <div className="mx-auto max-w-6xl">
+        <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
           {/* Eyebrow */}
           <div
-            className="iw-item flex items-center justify-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F7941D]"
+            className="iw-item flex items-center justify-center gap-2.5 text-center font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#F7941D] sm:gap-3 sm:text-[11px] sm:tracking-[0.18em]"
             style={{ animationDelay: "0.02s" }}
           >
-            <span className="h-px w-8 bg-[#F7941D]/40 sm:w-12" />
-            Manifest of Industries · 6 Segments
-            <span className="h-px w-8 bg-[#F7941D]/40 sm:w-12" />
+            <span className="h-px w-6 shrink-0 bg-[#F7941D]/40 sm:w-8" />
+            <span>Manifest of Industries · 6 Segments</span>
+            <span className="h-px w-6 shrink-0 bg-[#F7941D]/40 sm:w-8" />
           </div>
 
           {/* Heading */}

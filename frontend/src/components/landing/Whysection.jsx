@@ -122,25 +122,25 @@ export default function LogisticsComparison() {
 
       <section
         ref={ref}
-        className={`flex w-full items-center justify-center border-y border-slate-200/80 bg-[#F8FAFC] px-5 py-14 sm:px-8 sm:py-16 ${
+        className={`w-full border-y border-slate-200/80 bg-[#F8FAFC] py-14 sm:py-16 ${
           active ? "lc-active" : ""
         }`}
       >
-        <div className="w-full max-w-6xl">
+        <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
           {/* eyebrow */}
           <div
-            className="lc-item flex items-center justify-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F7941D]"
+            className="lc-item flex items-center justify-center gap-2.5 text-center font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#F7941D] sm:gap-3 sm:text-[11px] sm:tracking-[0.18em]"
             style={{ animationDelay: "0.02s" }}
           >
-            <span className="h-px w-8 bg-[#F7941D]/40 sm:w-12" />
-            Platform Comparison · 9 Capabilities
-            <span className="h-px w-8 bg-[#F7941D]/40 sm:w-12" />
+            <span className="h-px w-6 shrink-0 bg-[#F7941D]/40 sm:w-8" />
+            <span>Platform Comparison · 9 Capabilities</span>
+            <span className="h-px w-6 shrink-0 bg-[#F7941D]/40 sm:w-8" />
           </div>
 
           {/* Heading */}
           <h2
             id={headingId}
-            className="lc-item mt-4 text-center font-sans text-3xl font-bold leading-tight tracking-tight text-[#1B2A5B] sm:text-4xl"
+            className="lc-item mt-4 text-center font-sans text-[1.65rem] font-bold leading-tight tracking-tight text-[#1B2A5B] sm:text-4xl"
             style={{ animationDelay: "0.08s" }}
           >
             Built Only for Logistics.{" "}

@@ -57,3 +57,20 @@ test("Production dist build exists and index.html references Difmo Logistics", (
     const html = fs.readFileSync(htmlPath, "utf8");
     assert.match(html, /Difmo Logistics/);
 });
+
+test("Responsive layout guards against stacking traps, overflow, and viewport clipping", () => {
+    const dashboardLayout = fs.readFileSync(path.resolve("src/layouts/DashboardLayout.jsx"), "utf8");
+    assert.doesNotMatch(dashboardLayout, /dashboard-main[^"]*z-0/);
+    assert.match(dashboardLayout, /h-dvh/);
+
+    const header = fs.readFileSync(path.resolve("src/layouts/dashboardHeader.jsx"), "utf8");
+    assert.match(header, /max-w-\[1600px\]/);
+    assert.match(header, /fixed inset-x-3/);
+
+    const fuelLogs = fs.readFileSync(path.resolve("src/components/fleet/FuelLogs.jsx"), "utf8");
+    assert.match(fuelLogs, /minmax\(0,/);
+    assert.match(fuelLogs, /min-w-0 overflow-hidden/);
+
+    const activityLogs = fs.readFileSync(path.resolve("src/components/superAdmin/ActivityLogs.jsx"), "utf8");
+    assert.doesNotMatch(activityLogs, /lg:grid-cols-\[1fr_220px/);
+});

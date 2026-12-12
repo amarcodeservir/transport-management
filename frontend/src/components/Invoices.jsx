@@ -250,7 +250,7 @@ export default function Invoices() {
 
   return (
     <div className="min-h-full bg-slate-50 p-4 sm:p-6 lg:p-8" aria-labelledby={invoicesTitleId}>
-      <div className="mx-auto max-w-[1500px] space-y-6">
+      <div className="mx-auto max-w-[1600px] space-y-6">
         <section className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-orange-500">
@@ -308,7 +308,7 @@ export default function Invoices() {
                 onChange={(event) => setQuery(event.target.value)}
               />
             </label>
-            <div className="relative min-w-48">
+            <div className="relative w-full md:w-auto md:min-w-48">
               <select
                 className="w-full appearance-none rounded-xl border border-slate-200 bg-white px-4 py-3 pr-10 text-sm font-medium text-slate-700 outline-none transition focus:border-orange-400"
                 value={status}
@@ -533,7 +533,7 @@ export default function Invoices() {
         open &&
         createPortal(
           <div
-            className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-slate-950/60 p-4 py-8 backdrop-blur-sm sm:items-center"
+            className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 sm:p-5 backdrop-blur-sm"
             onClick={(event) => {
               if (event.target === event.currentTarget && !saving) setOpen(false);
             }}
@@ -543,7 +543,7 @@ export default function Invoices() {
               aria-modal="true"
               aria-labelledby={createInvoiceTitleId}
               onSubmit={save}
-              className="w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white"
+              className="flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white"
             >
               <div className="border-b border-slate-100 bg-white px-6 py-5 sm:px-7">
                 <div className="flex items-start justify-between gap-4">
@@ -566,7 +566,7 @@ export default function Invoices() {
                 </div>
               </div>
 
-              <div className="max-h-[72vh] space-y-5 overflow-y-auto p-6 sm:p-7">
+              <div className="flex-1 space-y-5 overflow-y-auto p-6 sm:p-7">
                 <label className="block">
                   <span className="mb-2 flex items-center gap-2 text-sm font-bold text-slate-700">
                     <Truck size={16} className="text-orange-500" /> Completed shipment *

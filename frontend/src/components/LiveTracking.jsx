@@ -204,7 +204,8 @@ export default function LiveTracking() {
   ];
 
   return (
-    <div className="min-h-full space-y-6 bg-slate-50/60 p-4 sm:p-6 lg:p-8">
+    <div className="min-h-full bg-slate-50/60 p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-[1600px] space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-500">Step 4 · Trip Execution</p>
@@ -251,12 +252,12 @@ export default function LiveTracking() {
           <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={17} />
           <input className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-orange-300 focus:bg-white focus:ring-4 focus:ring-orange-50" placeholder="Search shipment, vehicle, or driver..." value={query} onChange={(event) => setQuery(event.target.value)} />
         </div>
-        <select className="min-w-44 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 outline-none transition focus:border-orange-300 focus:ring-4 focus:ring-orange-50" value={filter} onChange={(event) => setFilter(event.target.value)}><option value="ALL">All active</option><option value="ASSIGNED">Assigned</option><option value="IN_TRANSIT">In Transit</option><option value="OUT_FOR_DELIVERY">Out for Delivery</option></select>
+        <select className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 outline-none transition focus:border-orange-300 focus:ring-4 focus:ring-orange-50 md:w-auto md:min-w-44" value={filter} onChange={(event) => setFilter(event.target.value)}><option value="ALL">All active</option><option value="ASSIGNED">Assigned</option><option value="IN_TRANSIT">In Transit</option><option value="OUT_FOR_DELIVERY">Out for Delivery</option></select>
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white">
         <div className="overflow-x-auto">
-          <table className="min-w-full text-sm">
+          <table className="w-full min-w-[780px] text-sm">
             <thead className="border-b border-slate-100 bg-slate-50/80">
               <tr>{["Shipment / Trip", "Vehicle", "Driver", "Latest Location", "Coordinates", "Status", "Action"].map((heading) => <th className="whitespace-nowrap px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500" key={heading}>{heading}</th>)}</tr>
             </thead>
@@ -273,17 +274,18 @@ export default function LiveTracking() {
                   <td className="px-5 py-4"><div>{row.location || "Location pending"}</div><div className="mt-0.5 text-xs text-slate-400 tabular-nums">{row.tracking_date ? new Date(row.tracking_date).toLocaleString("en-IN") : "No update"}</div></td>
                   <td className="whitespace-nowrap px-5 py-4 text-slate-500 tabular-nums">{row.latitude != null && row.longitude != null ? <div><div>{row.latitude}, {row.longitude}</div><div className="mt-1 text-xs text-slate-400">{row.speed != null ? `${row.speed} km/h` : "Speed N/A"} · {row.accuracy != null ? `±${row.accuracy}m` : "Accuracy N/A"}{row.heading != null ? ` · ${row.heading}°` : ""}</div><a className="mt-1 inline-block text-xs font-semibold text-blue-600 hover:underline" href={`https://www.google.com/maps/search/?api=1&query=${row.latitude},${row.longitude}`} target="_blank" rel="noreferrer">Open in map</a></div> : "Not available"}</td>
                   <td className="px-5 py-4"><span className="inline-flex rounded-full bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-700">{label(row.current_status)}</span></td>
-                  <td className="px-5 py-4"><div className="flex items-center gap-1.5">{isDriver && <button className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition cursor-pointer ${liveShipmentId === row.shipment_id ? "bg-red-50 text-red-600" : "bg-emerald-50 text-emerald-700"}`} onClick={() => startLiveGps(row)}><LocateFixed size={14} /> {liveShipmentId === row.shipment_id ? "Stop GPS" : "Start Live GPS"}</button>}<button className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold text-orange-600 transition hover:bg-orange-50 cursor-pointer" onClick={() => open(row)}><Navigation size={14} /> Update</button></div></td>
+                  <td className="px-5 py-4"><div className="flex items-center gap-1.5">{isDriver && <button className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-semibold transition cursor-pointer ${liveShipmentId === row.shipment_id ? "bg-red-50 text-red-600" : "bg-emerald-50 text-emerald-700"}`} onClick={() => startLiveGps(row)}><LocateFixed size={14} /> {liveShipmentId === row.shipment_id ? "Stop GPS" : "Start Live GPS"}</button>}<button className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold text-orange-600 transition hover:bg-orange-50 cursor-pointer" onClick={() => open(row)}><Navigation size={14} /> Update</button></div></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </div>
+      </div>
 
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <form onSubmit={save} className="ui-modal max-h-[90vh] w-full max-w-md space-y-4 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-3 sm:p-5">
+          <form onSubmit={save} className="ui-modal max-h-[90dvh] w-full max-w-md space-y-4 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6">
             <div className="flex justify-between"><div><p className="text-xs font-bold uppercase tracking-wider text-orange-500">Location Update</p><h2 className="text-xl font-semibold">{selected.shipment_number}</h2></div><button type="button" onClick={() => setSelected(null)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 cursor-pointer"><X size={20} /></button></div>
             <button type="button" disabled={locating} onClick={useDeviceLocation} className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700 disabled:opacity-50 cursor-pointer">{locating ? <RefreshCw size={16} className="animate-spin" /> : <LocateFixed size={16} />} {locating ? "Fetching Current GPS..." : "Use Current Device GPS"}</button>
             {gpsMessage && <div className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-medium text-blue-700 tabular-nums">{gpsMessage}{gpsAccuracy != null ? ` · Accuracy ±${gpsAccuracy}m` : ""}</div>}

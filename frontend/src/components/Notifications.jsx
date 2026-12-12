@@ -69,8 +69,9 @@ export default function Notifications() {
   };
 
   return (
-    <div className="min-h-full space-y-6 bg-slate-50 p-6 md:p-8">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    <div className="min-h-full bg-slate-50 p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-[1600px] space-y-6">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">Notifications</h1>
           <p className="mt-1 text-sm text-slate-500">System updates, shipment alerts, and payment notifications.</p>
@@ -112,7 +113,7 @@ export default function Notifications() {
         <button
           type="button"
           onClick={() => setFilter("ALL")}
-          className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
+          className={`shrink-0 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition ${
             filter === "ALL" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
           }`}
         >
@@ -121,7 +122,7 @@ export default function Notifications() {
         <button
           type="button"
           onClick={() => setFilter("UNREAD")}
-          className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
+          className={`shrink-0 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition ${
             filter === "UNREAD" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
           }`}
         >
@@ -132,7 +133,7 @@ export default function Notifications() {
             type="button"
             key={type}
             onClick={() => setFilter(type)}
-            className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
+            className={`shrink-0 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition ${
               filter === type ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
             }`}
           >
@@ -152,7 +153,7 @@ export default function Notifications() {
               type="button"
               key={n.id}
               onClick={() => read(n)}
-              className={`flex w-full gap-4 border-b border-slate-100 p-5 text-left transition last:border-b-0 hover:bg-slate-50 ${
+              className={`flex w-full gap-3 sm:gap-4 border-b border-slate-100 p-4 sm:p-5 text-left transition last:border-b-0 hover:bg-slate-50 ${
                 !n.is_read ? "bg-orange-50/40" : ""
               }`}
             >
@@ -163,20 +164,21 @@ export default function Notifications() {
               >
                 {icon[n.type] || "i"}
               </span>
-              <span className="flex-1">
+              <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2">
-                  <span className="font-semibold text-slate-800">{n.title}</span>
-                  {!n.is_read && <span className="h-2 w-2 rounded-full bg-orange-500" />}
+                  <span className="break-words font-semibold text-slate-800">{n.title}</span>
+                  {!n.is_read && <span className="h-2 w-2 shrink-0 rounded-full bg-orange-500" />}
                 </span>
-                <span className="mt-1 block text-sm text-slate-500">{n.message}</span>
+                <span className="mt-1 block break-words text-sm text-slate-500">{n.message}</span>
                 <span className="mt-2 block text-xs tabular-nums text-slate-400">
                   {n.created_at ? new Date(n.created_at).toLocaleString("en-IN") : ""}
                 </span>
               </span>
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">{n.type}</span>
+              <span className="shrink-0 text-xs font-semibold uppercase tracking-wide text-slate-400">{n.type}</span>
             </button>
           ))
         )}
+      </div>
       </div>
     </div>
   );

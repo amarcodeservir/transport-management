@@ -230,7 +230,7 @@ export default function Customers() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6 lg:p-8">
+    <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
       <style>{`
         @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
         @keyframes modal-in { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
@@ -246,7 +246,7 @@ export default function Customers() {
         .icon-shake:hover { animation: shake 0.4s ease-in-out; }
       `}</style>
 
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto max-w-[1600px]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">Customers</h1>
@@ -381,12 +381,12 @@ export default function Customers() {
       </div>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm backdrop-anim pt-20" onClick={closeModal}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 sm:p-5 bg-slate-900/40 backdrop-blur-sm backdrop-anim" onClick={closeModal}>
           <div
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
-            className={`ui-modal w-full max-w-3xl max-h-[85vh] overflow-y-auto bg-white rounded-2xl border border-slate-200 ${isClosing ? "modal-anim-out" : "modal-anim"}`}
+            className={`ui-modal w-full max-w-3xl max-h-[90dvh] overflow-y-auto bg-white rounded-2xl border border-slate-200 ${isClosing ? "modal-anim-out" : "modal-anim"}`}
           >
             <div className="sticky top-0 bg-white z-10 flex items-center justify-between px-6 py-5 border-b border-slate-100">
               <div className="flex items-center gap-3">
@@ -513,12 +513,12 @@ export default function Customers() {
       )}
 
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm backdrop-anim" onClick={closeDeleteModal}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 sm:p-5 bg-slate-900/40 backdrop-blur-sm backdrop-anim" onClick={closeDeleteModal}>
           <div
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
-            className={`ui-modal w-full max-w-sm bg-white rounded-2xl border border-slate-200 p-6 ${isDeleteClosing ? "modal-anim-out" : "modal-anim"}`}
+            className={`ui-modal w-full max-w-sm max-h-[90dvh] overflow-y-auto bg-white rounded-2xl border border-slate-200 p-6 ${isDeleteClosing ? "modal-anim-out" : "modal-anim"}`}
           >
             <div className="flex items-start gap-4">
               <div className="h-11 w-11 rounded-full bg-red-50 flex items-center justify-center shrink-0">

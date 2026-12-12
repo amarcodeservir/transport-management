@@ -352,7 +352,8 @@ export default function PodDeliveries() {
   };
 
   return (
-    <div className="min-h-full space-y-6 bg-slate-50 p-4 sm:p-6 lg:p-8">
+    <div className="min-h-full bg-slate-50 p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-[1600px] space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-500">
@@ -471,7 +472,7 @@ export default function PodDeliveries() {
           />
         </div>
         <select
-          className="min-w-44 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 outline-none transition focus:border-orange-300"
+          className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 outline-none transition focus:border-orange-300 md:w-auto md:min-w-44"
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
         >
@@ -486,7 +487,7 @@ export default function PodDeliveries() {
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div tabIndex={0} role="region" aria-label="Deliveries and proof of delivery table" className="overflow-x-auto">
-          <table className="min-w-full text-sm">
+          <table className="w-full min-w-[780px] text-sm">
             <thead className="border-b border-slate-200 bg-slate-50/80">
               <tr>
                 {["Shipment", "Route", "Vehicle / Driver", "Expected", "Status", "POD", ...(isCustomer ? [] : ["Next Action"])].map(
@@ -622,12 +623,13 @@ export default function PodDeliveries() {
           </table>
         </div>
       </div>
+      </div>
 
       {!isCustomer &&
         selected &&
         createPortal(
           <div
-            className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 py-8 backdrop-blur-[1px] sm:items-center"
+            className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-900/50 p-3 sm:p-5 backdrop-blur-[1px]"
             onClick={(event) => {
               if (event.target === event.currentTarget && actionId !== selected.shipment_id) {
                 setSelected(null);
@@ -639,7 +641,7 @@ export default function PodDeliveries() {
               aria-modal="true"
               aria-labelledby="upload-pod-title"
               onSubmit={savePod}
-              className="w-full max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-6"
+              className="max-h-[90dvh] w-full max-w-md space-y-4 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6"
             >
               <div className="flex items-start justify-between">
                 <div>

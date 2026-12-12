@@ -129,17 +129,22 @@ dialog::backdrop {
   background-color: #F8FAFC;
 }
 
-.table-wrapper thead th:first-child {
-  position: sticky;
-  inset-inline-start: 0;
-  z-index: 3;
+.table-wrapper tbody th {
+  background-color: var(--surface-card);
 }
 
-.table-wrapper tbody th {
-  position: sticky;
-  inset-inline-start: 0;
-  z-index: 1;
-  background-color: var(--surface-card);
+@media (min-width: 640px) {
+  .table-wrapper thead th:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 3;
+  }
+
+  .table-wrapper tbody th {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+  }
 }
 
 .table-wrapper tbody td,

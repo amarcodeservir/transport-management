@@ -124,7 +124,7 @@ export default function Reports() {
 
   return (
     <div className="report-page min-h-full bg-slate-50 p-4 sm:p-6 lg:p-8" aria-labelledby={reportTitleId}>
-      <div className="mx-auto max-w-[1500px] space-y-6">
+      <div className="mx-auto max-w-[1600px] space-y-6">
         <section className="report-hero flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <p className="mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-orange-500">

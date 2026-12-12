@@ -140,15 +140,15 @@ export default function FuelLogs() {
 
   return (
     <div className="min-h-full bg-slate-50 p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-[1440px] space-y-6">
+      <div className="mx-auto max-w-[1600px] space-y-6">
         <div className="rounded-2xl border border-slate-200 bg-white p-6">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-500">Fleet Expenses</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Fuel Logs</h1>
           <p className="mt-1 text-sm text-slate-500">Record fuel fills and track consumption and costs for each vehicle.</p>
         </div>
 
-        <div className="grid gap-6 xl:grid-cols-[0.95fr_1.45fr]">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.45fr)]">
+          <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-6">
             <h2 className="text-lg font-bold text-slate-900">Add Fuel Log</h2>
             <p className="mt-0.5 text-xs text-slate-500">Total cost calculates automatically from liters and rate.</p>
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
@@ -239,7 +239,7 @@ export default function FuelLogs() {
             </form>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
+          <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-lg font-bold text-slate-900">Fuel Log History</h2>
@@ -264,7 +264,7 @@ export default function FuelLogs() {
                 value={vehicleFilter}
                 onChange={(e) => setVehicleFilter(e.target.value)}
                 aria-label="Filter fuel logs by vehicle"
-                className="min-w-44 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-orange-400"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-orange-400 sm:w-auto sm:min-w-44"
               >
                 <option value="ALL">All Vehicles</option>
                 {vehicles.map((v) => (
@@ -342,8 +342,8 @@ export default function FuelLogs() {
 
       {pendingDelete &&
         createPortal(
-          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
-            <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center">
+          <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-slate-900/50 p-3 sm:p-5 backdrop-blur-[1px]">
+            <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 text-center">
               <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-600">
                 <AlertTriangle size={22} />
               </span>

@@ -241,7 +241,7 @@ export default function StatsSection() {
           </h2>
 
           {/* curved route connecting each stat */}
-          <div aria-hidden="true" className="relative mb-3 hidden h-6 sm:block">
+          <div aria-hidden="true" className="relative mb-3 hidden h-6 lg:block">
             <svg
               className="pointer-events-none absolute inset-0 h-full w-full"
               viewBox="0 0 100 20"

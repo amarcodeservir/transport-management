@@ -17,7 +17,7 @@ import '../styles/dashboardTheme.css';
 
 export default function DashboardLayout() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
   const navigate = useNavigate();
 
   // Read user info from localStorage
@@ -86,31 +86,39 @@ export default function DashboardLayout() {
     }
   };
 
+  const handleMenuToggle = () => {
+    if (window.innerWidth < 1024) {
+      setIsMobileOpen((open) => !open);
+    } else {
+      setIsSidebarCollapsed((collapsed) => !collapsed);
+    }
+  };
+
   if (!brandingReady) {
     return (
-      <div className="flex h-screen items-center justify-center bg-slate-50" aria-label="Loading organization theme">
+      <div className="flex h-dvh items-center justify-center bg-slate-50" aria-label="Loading organization theme">
         <div className="h-9 w-9 animate-spin rounded-full border-2 border-slate-200 border-t-slate-500" />
       </div>
     );
   }
 
   return (
-    <div className="dashboard-layout flex h-screen overflow-hidden bg-[#F8FAFC] text-slate-800" style={getThemeStyle(branding)}>
+    <div className="dashboard-layout flex h-dvh overflow-hidden bg-[#F8FAFC] text-slate-800" style={getThemeStyle(branding)}>
       {/* Sidebar handles its own width and responsiveness */}
       <Sidebar
         isCollapsed={isSidebarCollapsed}
         setIsCollapsed={setIsSidebarCollapsed}
-        isMobileOpen={isMobileSidebarOpen}
-        setIsMobileOpen={setIsMobileSidebarOpen}
+        isMobileOpen={isMobileOpen}
+        setIsMobileOpen={setIsMobileOpen}
         branding={branding}
       />
       
       {/* Main Content Area */}
-      <div className="dashboard-shell flex-1 flex flex-col overflow-hidden w-full relative">
+      <div className="dashboard-shell flex-1 min-w-0 flex flex-col overflow-hidden w-full relative">
         <DashboardHeader 
           isSidebarCollapsed={isSidebarCollapsed} 
-          onMenuToggle={() => setIsSidebarCollapsed(!isSidebarCollapsed)} 
-          onMobileMenuToggle={() => setIsMobileSidebarOpen((open) => !open)}
+          isMobileOpen={isMobileOpen}
+          onMenuToggle={handleMenuToggle}
           user={user}
           branding={branding}
           onLogout={handleLogout}
@@ -118,7 +126,7 @@ export default function DashboardLayout() {
         />
         
         {/* Scrollable Main Content */}
-        <main className="dashboard-main flex-1 overflow-y-auto w-full relative z-0">
+        <main className="dashboard-main flex-1 overflow-y-auto w-full relative">
           <Outlet />
         </main>
       </div>

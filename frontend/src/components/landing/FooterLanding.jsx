@@ -128,7 +128,7 @@ function PolicyModal({ policyKey, onClose }) {
       ref={dialogRef}
       {...{ closedby: "any" }}
       aria-labelledby={titleId}
-      className="ui-modal m-auto w-[min(100%-2rem,30rem)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-900"
+      className="ui-modal m-auto max-h-[90dvh] w-[min(100%-2rem,30rem)] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-0 text-slate-900"
     >
       {policy && (
         <>
@@ -208,9 +208,9 @@ export default function Footer({ onOpenDemo }) {
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 left-1/4 h-96 w-96 rounded-full bg-[#F7941D]/10 blur-[110px]" />
       <div aria-hidden="true" className="pointer-events-none absolute -top-24 right-0 h-80 w-80 rounded-full bg-indigo-500/10 blur-[100px]" />
 
-      <div className="relative mx-auto max-w-6xl px-6 pb-20 pt-12 sm:px-10">
+      <div className="relative mx-auto w-full max-w-7xl px-5 pb-20 pt-12 sm:px-8">
         {/* Main grid */}
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.35fr_1fr_1fr_1fr]">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1fr]">
           {/* Brand column */}
           <div>
             <div className="mb-4 flex items-center gap-2.5">
@@ -289,12 +289,12 @@ export default function Footer({ onOpenDemo }) {
         </div>
 
         {/* Contact strip */}
-        <div className="mt-8 grid grid-cols-1 gap-4 border-t border-white/10 pt-6 sm:grid-cols-3">
-          <div className="flex items-center gap-3">
+        <div className="mt-8 grid grid-cols-1 gap-4 border-t border-white/10 pt-6 md:grid-cols-3">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/12 bg-white/5">
               <Phone className="h-4 w-4 text-[#F7941D]" />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-[#8D96B5]">
                 Call Us
               </p>
@@ -306,27 +306,27 @@ export default function Footer({ onOpenDemo }) {
               </a>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/12 bg-white/5">
               <Mail className="h-4 w-4 text-[#F7941D]" />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-[#8D96B5]">
                 Email Us
               </p>
               <a
                 href="mailto:support@difmologistics.com"
-                className="text-sm font-medium text-white transition-colors hover:text-[#F7941D]"
+                className="block min-w-0 break-all text-sm font-medium text-white transition-colors hover:text-[#F7941D]"
               >
                 support@difmologistics.com
               </a>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/12 bg-white/5">
               <MapPin className="h-4 w-4 text-[#F7941D]" />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-[#8D96B5]">
                 Location
               </p>
@@ -342,7 +342,7 @@ export default function Footer({ onOpenDemo }) {
           <p className="text-center text-xs text-[#8D96B5] sm:text-left">
             © 2026 Difmo Logistics. All rights reserved.
           </p>
-          <div className="flex gap-6">
+          <div className="flex flex-wrap justify-center gap-4 sm:justify-end sm:gap-6">
             <button
               type="button"
               onClick={() => setActivePolicy("privacy")}

@@ -217,14 +217,14 @@ function PasswordResetModal({ isOpen, initialEmail, onClose }) {
               )}
             </div>
 
-            <div className="flex items-center justify-between gap-3 pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <a
                 href="mailto:support@difmologistics.com"
                 className="text-xs font-semibold text-[#0E60A8] hover:underline"
               >
                 support@difmologistics.com
               </a>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => dialogRef.current?.close()}
@@ -415,8 +415,8 @@ export default function LoginPage() {
         }
       `}</style>
 
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8FAFC] p-4 sm:p-6">
-        <div className="mb-4 flex w-full max-w-5xl items-center justify-between">
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F8FAFC] p-4 sm:p-6">
+        <div className="mb-4 flex w-full max-w-2xl items-center justify-between gap-2 lg:max-w-5xl">
           <Link
             to="/"
             className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-[#0E60A8] hover:text-[#0E60A8]"
@@ -430,9 +430,9 @@ export default function LoginPage() {
           </span>
         </div>
 
-        <div className="auth-card-enter flex w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white md:flex-row">
+        <div className="auth-card-enter flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white lg:max-w-5xl lg:flex-row">
           {/* Left Panel - Welcome & Brand */}
-          <div className="relative flex w-full flex-col justify-between overflow-hidden bg-[#1B2A5B] p-8 text-white md:w-[46%] md:p-11">
+          <div className="relative flex w-full flex-col justify-between overflow-hidden bg-[#1B2A5B] p-6 text-white md:p-8 lg:w-[46%] lg:p-11">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 opacity-[0.07]"
@@ -445,14 +445,14 @@ export default function LoginPage() {
 
             <div className="relative z-10">
               {/* Brand lockup */}
-              <div className="mb-8 inline-flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-4 py-2.5">
+              <div className="mb-3 inline-flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 px-3 py-2 sm:gap-3 sm:px-4 sm:py-2.5 md:mb-6 lg:mb-8">
                 <img
                   src="/difmo-mark.svg"
                   alt="Difmo Logistics"
-                  className="h-9 w-auto object-contain"
+                  className="h-7 w-auto object-contain sm:h-9"
                 />
                 <div className="leading-none">
-                  <span className="block text-[17px] font-extrabold tracking-tight text-white">
+                  <span className="block text-[15px] font-extrabold tracking-tight text-white sm:text-[17px]">
                     Difmo <span className="text-[#F7941D]">Logistics</span>
                   </span>
                   <span className="mt-1 block font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-slate-300">
@@ -461,15 +461,20 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl lg:text-3xl">
                 {mode === "register" ? "Join Your Organization" : "Welcome Back!"}
               </h1>
-              <p className="mt-3 text-sm leading-relaxed text-slate-300">
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-300 md:hidden">
+                {mode === "register"
+                  ? "Book, track, and manage shipments with your organization."
+                  : "Sign in for fleet dispatch, tracking, ePOD & GST billing."}
+              </p>
+              <p className="mt-3 hidden text-sm leading-relaxed text-slate-300 md:block">
                 Enterprise Transport Management System — sign in to manage fleet dispatch,
                 LR/AWB booking, live shipment tracking, ePOD, and GST billing.
               </p>
 
-              <div className="mt-7 flex items-center gap-3">
+              <div className="mt-6 hidden items-center gap-3 md:flex lg:mt-7">
                 <div className="flex -space-x-2">
                   {[1, 2, 3].map((i) => (
                     <div
@@ -485,21 +490,21 @@ export default function LoginPage() {
                 </span>
               </div>
 
-              <div className="mt-8 space-y-3 border-t border-white/15 pt-6">
+              <div className="mt-6 hidden gap-3 border-t border-white/15 pt-5 md:grid md:grid-cols-3 lg:mt-8 lg:grid-cols-1 lg:pt-6">
                 {[
                   "Real-time GPS & hub shipment tracking",
                   "Automated E-Way Bill & GSTR-ready invoicing",
                   "Photo, signature & OTP-verified ePOD",
                 ].map((feature) => (
-                  <div key={feature} className="flex items-center gap-3 text-sm text-slate-200">
-                    <CheckCircle className="h-4 w-4 shrink-0 text-[#F7941D]" />
+                  <div key={feature} className="flex items-start gap-2.5 text-xs text-slate-200 lg:items-center lg:gap-3 lg:text-sm">
+                    <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#F7941D] lg:mt-0" />
                     <span>{feature}</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="relative z-10 mt-8 border-t border-white/15 pt-4 text-xs text-slate-400">
+            <div className="relative z-10 mt-6 hidden border-t border-white/15 pt-4 text-xs text-slate-400 md:block lg:mt-8">
               Need portal assistance?{" "}
               <a
                 href="mailto:support@difmologistics.com"
@@ -511,8 +516,8 @@ export default function LoginPage() {
           </div>
 
           {/* Right Panel - Auth Form */}
-          <div className="flex w-full flex-col justify-center bg-white p-7 sm:p-10 md:w-[54%] md:p-12">
-            <div className="mx-auto w-full max-w-md">
+          <div className="flex w-full flex-col justify-center bg-white p-6 sm:p-8 md:p-10 lg:w-[54%] lg:p-12">
+            <div className="mx-auto w-full max-w-md md:max-w-lg lg:max-w-md">
               <div className="mb-6">
                 <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0E60A8]">
                   Secure Portal Access
@@ -537,7 +542,7 @@ export default function LoginPage() {
                     role="tab"
                     aria-selected={mode === "login"}
                     onClick={() => switchMode("login")}
-                    className={`rounded-lg py-2 text-xs font-semibold transition-colors ${
+                    className={`rounded-lg px-2 py-2 text-center text-xs font-semibold leading-tight whitespace-nowrap transition-colors ${
                       mode === "login"
                         ? "border border-slate-200 bg-white text-[#1B2A5B]"
                         : "text-slate-600 hover:text-slate-900"
@@ -550,13 +555,14 @@ export default function LoginPage() {
                     role="tab"
                     aria-selected={mode === "register"}
                     onClick={() => switchMode("register")}
-                    className={`rounded-lg py-2 text-xs font-semibold transition-colors ${
+                    className={`rounded-lg px-2 py-2 text-center text-xs font-semibold leading-tight whitespace-nowrap transition-colors ${
                       mode === "register"
                         ? "border border-slate-200 bg-white text-[#1B2A5B]"
                         : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
-                    Create Customer Account
+                    <span className="sm:hidden">Create Account</span>
+                    <span className="hidden sm:inline">Create Customer Account</span>
                   </button>
                 </div>
               </div>

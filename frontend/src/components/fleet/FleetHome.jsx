@@ -11,8 +11,8 @@ const cards = [
 
 export default function FleetHome() {
   return (
-    <div className="min-h-screen bg-orange-50/30 p-4 lg:p-8">
-      <div className="mx-auto max-w-6xl space-y-6">
+    <div className="min-h-screen bg-orange-50/30 p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-[1600px] space-y-6">
         <div className="rounded-3xl bg-white p-6 shadow-sm border border-orange-100">
           <h1 className="text-3xl font-bold text-slate-900">Fleet Management</h1>
           <p className="mt-2 text-sm text-slate-500">

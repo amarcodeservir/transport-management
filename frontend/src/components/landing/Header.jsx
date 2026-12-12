@@ -146,13 +146,13 @@ export default function LogisticsHeader({ onOpenDemo }) {
         </a>
 
         {/* Desktop nav */}
-        <nav aria-label="Primary" className="hidden flex-1 items-center justify-center gap-7 lg:flex">
+        <nav aria-label="Primary" className="hidden flex-1 items-center justify-center gap-5 lg:flex xl:gap-7">
           {NAV_LINKS.map((link) => (
             <a
               key={link.label}
               href={link.href}
               onClick={(e) => handleNavClick(e, link.href)}
-              className="group relative text-[14px] font-semibold text-slate-700 transition-colors hover:text-[#0E60A8]"
+              className="group relative whitespace-nowrap text-[14px] font-semibold text-slate-700 transition-colors hover:text-[#0E60A8]"
             >
               {link.label}
               <span className="absolute -bottom-1.5 left-0 h-[2px] w-0 rounded-full bg-[#F7941D] transition-all duration-200 group-hover:w-full" />
@@ -161,20 +161,20 @@ export default function LogisticsHeader({ onOpenDemo }) {
         </nav>
 
         {/* Desktop actions */}
-        <div className="hidden items-center gap-2.5 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
           <button
             type="button"
             onClick={handleDemoClick}
-            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-[14px] font-semibold text-[#1B2A5B] transition-colors hover:border-[#0E60A8] hover:bg-slate-50 hover:text-[#0E60A8]"
+            className="whitespace-nowrap rounded-xl border border-slate-300 bg-white px-4 py-2 text-[14px] font-semibold text-[#1B2A5B] transition-colors hover:border-[#0E60A8] hover:bg-slate-50 hover:text-[#0E60A8]"
           >
             Request Free Demo
           </button>
 
           <Link
             to="/login"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#1B2A5B] px-4 py-2 text-[14px] font-semibold text-white transition-colors hover:bg-[#0E60A8]"
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-[#1B2A5B] px-4 py-2 text-[14px] font-semibold text-white transition-colors hover:bg-[#0E60A8]"
           >
-            <LogIn className="h-4 w-4" />
+            <LogIn className="h-4 w-4 shrink-0" />
             Login
           </Link>
         </div>
@@ -203,7 +203,7 @@ export default function LogisticsHeader({ onOpenDemo }) {
             : "invisible grid-rows-[0fr] border-t-0"
         }`}
       >
-        <div className="min-h-0">
+        <div className="min-h-0 max-h-[calc(100dvh-76px)] overflow-y-auto">
           <nav aria-label="Mobile" className="flex flex-col gap-1 px-5 py-4">
             {NAV_LINKS.map((link) => (
               <a

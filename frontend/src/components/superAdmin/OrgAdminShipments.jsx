@@ -260,7 +260,7 @@ export function ShipmentModal({ editData, customers = [], onClose, onSaved, cust
 
   return (
     <div
-      className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5"
+      className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center overflow-y-auto p-3 sm:p-5"
       onClick={(e) => {
         if (e.target === e.currentTarget && !saving) onClose();
       }}
@@ -269,7 +269,7 @@ export function ShipmentModal({ editData, customers = [], onClose, onSaved, cust
         role="dialog"
         aria-modal="true"
         aria-labelledby="shipment-modal-title"
-        className="bg-white rounded-2xl border border-slate-200 w-full max-w-2xl flex flex-col max-h-[90vh]"
+        className="bg-white rounded-2xl border border-slate-200 w-full max-w-2xl flex flex-col max-h-[90dvh] overflow-hidden"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100">
@@ -543,12 +543,12 @@ function ShipmentDrawer({ shipment, onClose, onStatusChange, onDelete, onEdit })
         aria-labelledby="shipment-drawer-title"
         className="w-full max-w-xl bg-white h-full overflow-y-auto border-l border-slate-200 flex flex-col"
       >
-        <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100 sticky top-0 bg-white z-10">
-          <div>
-            <h2 id="shipment-drawer-title" className="text-lg font-bold text-slate-800">Shipment Details</h2>
-            <p className="text-sm text-slate-500">{shipment.shipment_number || `#${shipment.id}`}</p>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-100 sticky top-0 bg-white z-10">
+          <div className="min-w-0">
+            <h2 id="shipment-drawer-title" className="text-lg font-bold text-slate-800 truncate">Shipment Details</h2>
+            <p className="text-sm text-slate-500 truncate">{shipment.shipment_number || `#${shipment.id}`}</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <StatusBadge status={status} />
             <button type="button" onClick={() => onEdit(shipment)} title="Edit" aria-label="Edit shipment" className="p-2 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-blue-600"><Edit2 size={16} /></button>
             <button type="button" onClick={onClose} aria-label="Close shipment details" className="p-2 rounded-lg hover:bg-slate-100 text-slate-400"><X size={18} /></button>
@@ -609,7 +609,7 @@ function ShipmentDrawer({ shipment, onClose, onStatusChange, onDelete, onEdit })
           </div>
           <div className="bg-white border border-slate-200 rounded-2xl p-5">
             <p className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-3">Update Status</p>
-            <div className="flex gap-3">
+            <div className="flex flex-col sm:flex-row gap-3">
               <select value={newStatus} onChange={e => setNewStatus(e.target.value)}
                 className="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#F7941D] outline-none bg-white">
                 {[status, ...nextStatuses].map(s => <option key={s} value={s}>{STATUS_CONFIG[s]?.label || s}</option>)}
@@ -778,7 +778,7 @@ export default function OrgAdminShipments({ filterStatus }) {
   ];
 
   return (
-    <div className="p-6 max-w-screen-xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
@@ -807,7 +807,7 @@ export default function OrgAdminShipments({ filterStatus }) {
 
       {/* Search & Filter */}
       <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-60">
+        <div className="relative flex-1 min-w-0 sm:min-w-60">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
           <input value={search} onChange={e => setSearch(e.target.value)}
             onKeyDown={e => e.key === "Enter" && fetchShipments(1)}
@@ -815,12 +815,12 @@ export default function OrgAdminShipments({ filterStatus }) {
             className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#F7941D] outline-none" />
         </div>
         <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}
-          className="px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none bg-white focus:border-[#F7941D]">
+          className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none bg-white focus:border-[#F7941D]">
           <option value="ALL">All Statuses</option>
           {ALL_STATUSES.map(s => <option key={s} value={s}>{STATUS_CONFIG[s]?.label || s}</option>)}
         </select>
         <button onClick={() => fetchShipments(1)}
-          className="px-5 py-2.5 bg-[#F7941D] text-white rounded-xl text-sm font-semibold hover:bg-[#e08619] transition-colors">
+          className="w-full sm:w-auto px-5 py-2.5 bg-[#F7941D] text-white rounded-xl text-sm font-semibold hover:bg-[#e08619] transition-colors">
           Search
         </button>
       </div>
@@ -846,7 +846,7 @@ export default function OrgAdminShipments({ filterStatus }) {
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full text-left">
+              <table className="w-full min-w-[720px] text-left">
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200">
                     {["Shipment", "Route", "Parties", "Date", "Status", ""].map(h => (

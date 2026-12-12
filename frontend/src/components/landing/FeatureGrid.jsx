@@ -169,17 +169,17 @@ export default function FeaturesGrid() {
 
       <section
         ref={ref}
-        className={`w-full bg-white px-5 py-16 sm:px-8 sm:py-20 ${active ? "fg-active" : ""}`}
+        className={`w-full bg-white py-16 sm:py-20 ${active ? "fg-active" : ""}`}
       >
-        <div className="mx-auto max-w-6xl">
+        <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
           {/* Eyebrow */}
           <div
-            className="fg-item flex items-center justify-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F7941D]"
+            className="fg-item flex items-center justify-center gap-2.5 text-center font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#F7941D] sm:gap-3 sm:text-[11px] sm:tracking-[0.18em]"
             style={{ animationDelay: "0.02s" }}
           >
-            <span className="h-px w-8 bg-[#F7941D]/40 sm:w-12" />
-            Manifest of Modules · 12 Items
-            <span className="h-px w-8 bg-[#F7941D]/40 sm:w-12" />
+            <span className="h-px w-6 shrink-0 bg-[#F7941D]/40 sm:w-8" />
+            <span>Manifest of Modules · 12 Items</span>
+            <span className="h-px w-6 shrink-0 bg-[#F7941D]/40 sm:w-8" />
           </div>
 
           {/* Heading */}
@@ -209,7 +209,7 @@ export default function FeaturesGrid() {
               return (
                 <div
                   key={m.id}
-                  className={`fg-item fg-card relative flex min-h-[280px] flex-col rounded-xl rounded-tr-none border bg-white p-6 ${
+                  className={`fg-item fg-card relative flex flex-col rounded-xl rounded-tr-none border bg-white p-6 sm:min-h-[280px] ${
                     m.key ? "border-[#F7941D]/50" : "border-slate-200"
                   }`}
                   style={{

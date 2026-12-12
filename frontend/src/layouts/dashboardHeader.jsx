@@ -18,6 +18,7 @@ import {
   Lock,
   LogOut,
   MapPin,
+  Menu,
   Package,
   PanelLeftClose,
   PanelLeftOpen,
@@ -182,6 +183,7 @@ const formatINRCompact = (value) =>
 /* eslint-disable react/prop-types */
 export default function DashboardHeader({
   isSidebarCollapsed,
+  isMobileOpen = false,
   onMenuToggle,
   user,
   onLogout,
@@ -622,16 +624,27 @@ export default function DashboardHeader({
             : "bg-white border-b border-slate-200/90"
         }`}
       >
-        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          {/* Left section - Desktop collapse toggle + Route-aware Title */}
-          <div className="flex items-center gap-3 pl-12 lg:pl-0 min-w-0">
+        <div className="mx-auto flex h-[72px] max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          {/* Left section - Unified sidebar toggle + Route-aware Title */}
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
+              id="sidebar-menu-toggle"
               type="button"
               onClick={onMenuToggle}
-              aria-label={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className="hidden lg:inline-flex p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-colors cursor-pointer"
+              aria-controls="sidebar"
+              aria-label={
+                isMobileOpen
+                  ? "Close navigation menu"
+                  : isSidebarCollapsed
+                    ? "Expand sidebar"
+                    : "Toggle navigation menu"
+              }
+              className="inline-flex items-center justify-center p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer shrink-0"
             >
-              {isSidebarCollapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
+              <Menu size={20} className="lg:hidden" />
+              <span className="hidden lg:inline-flex">
+                {isSidebarCollapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
+              </span>
             </button>
 
             <div className="min-w-0">
@@ -718,7 +731,7 @@ export default function DashboardHeader({
               {isNotificationsOpen && (
                 <div
                   id="notifications-dropdown"
-                  className="dropdown-animate ui-popover absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white rounded-xl border border-slate-200 overflow-hidden z-50"
+                  className="dropdown-animate ui-popover fixed inset-x-3 top-[76px] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white rounded-xl border border-slate-200 overflow-hidden z-50"
                 >
                   <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
                     <div className="flex items-center gap-2">
@@ -986,8 +999,8 @@ export default function DashboardHeader({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-[11px] text-slate-500">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-[11px] text-slate-500">
+          <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-1">
               <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px]">↑↓</kbd>
               Navigate
@@ -1003,7 +1016,7 @@ export default function DashboardHeader({
               Close
             </span>
           </div>
-          <span>{searchCopy.footerHint}</span>
+          <span className="hidden sm:inline">{searchCopy.footerHint}</span>
         </div>
       </dialog>
     </>

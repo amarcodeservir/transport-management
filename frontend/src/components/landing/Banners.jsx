@@ -76,12 +76,13 @@ export default function Banners() {
 
       <section
         ref={ref}
-        className={`w-full bg-[#F4F5FA] px-4 py-12 sm:px-6 sm:py-16 ${active ? "cb2-active" : ""}`}
+        className={`w-full bg-[#F4F5FA] py-12 sm:py-16 ${active ? "cb2-active" : ""}`}
       >
-        <div
-          className="cb2-item relative mx-auto max-w-7xl overflow-visible rounded-[14px] rounded-tr-none border border-dashed border-[#F7941D]/45 bg-[#1B2A5B]"
-          style={{ animationDelay: "0.05s" }}
-        >
+        <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+          <div
+            className="cb2-item relative overflow-visible rounded-[14px] rounded-tr-none border border-dashed border-[#F7941D]/45 bg-[#1B2A5B]"
+            style={{ animationDelay: "0.05s" }}
+          >
           {/* dog-ear corner notch */}
           <span
             aria-hidden="true"
@@ -113,7 +114,7 @@ export default function Banners() {
             }}
           />
 
-          <div className="relative flex flex-col items-start gap-6 px-6 pb-5 pt-10 sm:flex-row sm:items-center sm:justify-between sm:px-12 sm:pb-8 sm:pt-9">
+          <div className="relative flex flex-col items-start gap-6 px-6 pb-6 pt-14 sm:flex-row sm:items-center sm:justify-between sm:pb-8 sm:pl-16 sm:pr-12 sm:pt-10">
             <div>
               <div className="mb-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#F7941D]/90">
                 Manual Reconciliation · Every Month
@@ -162,6 +163,7 @@ export default function Banners() {
               />
             </svg>
           </div>
+        </div>
         </div>
       </section>
     </>

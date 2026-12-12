@@ -196,7 +196,7 @@ function AssignModal({ shipment, vehicles, drivers, onClose, onAssigned }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-3 sm:p-5"
       onClick={(event) => {
         if (event.target === event.currentTarget) handleClose();
       }}
@@ -205,7 +205,7 @@ function AssignModal({ shipment, vehicles, drivers, onClose, onAssigned }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="assign-shipment-title"
-        className="ui-modal bg-white rounded-2xl border border-slate-200 w-full max-w-md overflow-hidden"
+        className="ui-modal max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white"
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-orange-50/40">
           <div>
@@ -391,7 +391,7 @@ export default function AllShipments() {
 
   return (
     <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-[1400px] space-y-5">
+      <div className="mx-auto max-w-[1600px] space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">All Shipments</h1>
@@ -432,7 +432,7 @@ export default function AllShipments() {
 
         <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="min-w-full text-left">
+            <table className="w-full min-w-[820px] text-left">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
                   <th className="px-4 py-3.5 w-10"><span className="sr-only">Expand</span></th>

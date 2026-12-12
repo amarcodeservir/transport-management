@@ -360,7 +360,7 @@ export default function Settings() {
 
   return (
     <div className="min-h-full bg-slate-50 p-4 sm:p-6 lg:p-8">
-      <form onSubmit={save} className="mx-auto max-w-6xl space-y-6">
+      <form onSubmit={save} className="mx-auto max-w-[1600px] space-y-6">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-orange-500">
@@ -475,7 +475,7 @@ export default function Settings() {
 
               <div className="grid gap-5 lg:grid-cols-2">
                 <div className="space-y-4 rounded-2xl border border-slate-200/80 bg-slate-50 p-4">
-                  <div className="flex items-center gap-4">
+                  <div className="flex flex-wrap items-center gap-4">
                     <div className="flex h-24 w-40 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-3">
                       {logoPreview ? (
                         <img src={logoPreview} alt="Organization logo preview" className="h-full w-full object-contain" />
@@ -502,7 +502,7 @@ export default function Settings() {
                 </div>
 
                 <div className="space-y-4 rounded-2xl border border-slate-200/80 bg-slate-50 p-4">
-                  <div className="flex items-center gap-4">
+                  <div className="flex flex-wrap items-center gap-4">
                     <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-2">
                       {faviconPreview ? (
                         <img src={faviconPreview} alt="Favicon preview" className="h-full w-full object-contain" />

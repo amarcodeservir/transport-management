@@ -137,7 +137,7 @@ export default function OrganizationAdmins() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 p-6">
+    <div className="mx-auto max-w-[1600px] space-y-6 p-4 sm:p-6 lg:p-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Organization Admins</h1>
@@ -175,7 +175,7 @@ export default function OrganizationAdmins() {
           </div>
         ) : (
           <div tabIndex={0} role="region" aria-label="Organization admins table" className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
+            <table className="w-full min-w-[720px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50">
                   <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Admin Name</th>
@@ -252,8 +252,8 @@ export default function OrganizationAdmins() {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/40 p-3 sm:p-5 backdrop-blur-sm">
+          <div className="max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white">
             <div className="flex items-center justify-between border-b border-slate-100 p-6">
               <h2 className="text-xl font-bold text-slate-800">
                 {editingAdmin ? "Edit Organization Admin" : "Create Organization Admin"}
@@ -374,8 +374,8 @@ export default function OrganizationAdmins() {
       )}
 
       {resettingAdmin && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-          <form onSubmit={handleResetPassword} className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-900/50 p-3 sm:p-5 backdrop-blur-sm">
+          <form onSubmit={handleResetPassword} className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6">
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-orange-500">Reset Password</p>
