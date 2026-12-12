@@ -53,7 +53,9 @@ const removeStoredPod = async (reference) => {
 export const getDeliveries = async (req, res) => {
   try {
     const filter = { current_status: { $in: podStatuses } };
-    if (req.user?.role !== "super_admin") {
+    if (req.user?.role === "customer") {
+      filter.customer_id = req.user.id;
+    } else if (req.user?.role !== "super_admin") {
       filter.organization_id = req.user?.organization_id;
     }
 
@@ -174,7 +176,7 @@ export const submitDeliveryPod = async (req, res) => {
         type: "SUCCESS",
         title: `POD uploaded: ${shipment.shipment_number}`,
         message: "Proof of delivery is now available for your shipment.",
-        link: "/dashboard/shipments/all",
+        link: "/dashboard/tracking",
       });
     }
 
@@ -296,7 +298,7 @@ export const updateDeliveryStatus = async (req, res) => {
           type: "SUCCESS",
           title: `Shipment completed: ${shipment.shipment_number}`,
           message: "Your shipment delivery has been completed.",
-          link: "/dashboard/shipments/all",
+          link: "/dashboard/tracking",
         });
       }
     }

@@ -19,8 +19,7 @@ export default function ProtectedRoute({ children, allowedRoles = [] }) {
   const normalizedAllowedRoles = allowedRoles.map(normalizeRole);
 
   if (normalizedAllowedRoles.length > 0 && !normalizedAllowedRoles.includes(userRole)) {
-    const fallback = userRole === 'customer' ? '/dashboard' : '/dashboard';
-    return <Navigate to={fallback} replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   return children;

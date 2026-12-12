@@ -2,6 +2,16 @@
   transition: background-color 180ms ease, color 180ms ease;
 }
 
+.dashboard-layout .profile-menu-button,
+.dashboard-layout .sidebar-item,
+.dashboard-layout button,
+.dashboard-layout a,
+.dashboard-layout input,
+.dashboard-layout select,
+.dashboard-layout textarea {
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
 .dashboard-layout .profile-menu-button:hover,
 .dashboard-layout .profile-menu-button[aria-expanded="true"] {
   border-color: var(--brand-primary-muted) !important;
@@ -13,17 +23,14 @@
   color: var(--brand-on-primary) !important;
 }
 
-.dashboard-layout .profile-menu-chevron {
-  color: var(--brand-primary) !important;
-}
-
 .dashboard-layout #sidebar {
-  background-color: #FFFFFF !important;
-  color: #0F172A !important;
+  background-color: var(--brand-sidebar, #FFFFFF) !important;
+  color: var(--brand-sidebar-text, #0F172A) !important;
+  border-right: 1px solid color-mix(in srgb, var(--brand-sidebar-text, #0F172A) 12%, transparent);
 }
 
 .dashboard-layout #sidebar > div:first-of-type {
-  border-color: #E2E8F0 !important;
+  border-color: color-mix(in srgb, var(--brand-sidebar-text, #0F172A) 12%, transparent) !important;
 }
 
 .dashboard-layout #sidebar .sidebar-label,
@@ -31,27 +38,103 @@
 .dashboard-layout #sidebar [class~="text-black/70"],
 .dashboard-layout #sidebar [class~="text-slate-700"],
 .dashboard-layout #sidebar [class~="text-slate-900"] {
-  color: #0F172A !important;
+  color: var(--brand-sidebar-text, #0F172A) !important;
 }
 
 .dashboard-layout #sidebar .sidebar-icon,
+.dashboard-layout #sidebar .sidebar-toggle,
+.dashboard-layout #sidebar .sidebar-close-btn,
 .dashboard-layout #sidebar [class~="text-black/60"],
 .dashboard-layout #sidebar [class~="text-slate-500"] {
-  color: #64748B !important;
+  color: var(--brand-sidebar-muted, #475569) !important;
 }
 
-.dashboard-layout #sidebar .sidebar-item:hover,
-.dashboard-layout #sidebar .sidebar-item-active {
-  background: linear-gradient(135deg, var(--brand-primary-soft), color-mix(in srgb, var(--brand-secondary) 9%, transparent)) !important;
+.dashboard-layout #sidebar .sidebar-close-btn:hover {
+  background: var(--brand-sidebar-hover, rgba(15, 23, 42, 0.06)) !important;
+  color: var(--brand-sidebar-text, #0F172A) !important;
 }
 
-.dashboard-layout #sidebar .sidebar-item-active {
+.dashboard-layout #sidebar .sidebar-item:hover {
+  background: var(--brand-sidebar-hover, linear-gradient(135deg, var(--brand-primary-soft), color-mix(in srgb, var(--brand-secondary) 9%, transparent))) !important;
+}
+
+.dashboard-layout #sidebar .sidebar-item:hover .sidebar-label,
+.dashboard-layout #sidebar .sidebar-item:hover .sidebar-icon {
+  color: var(--brand-sidebar-text, #0F172A) !important;
+}
+
+.dashboard-layout #sidebar .sidebar-item-active,
+.dashboard-layout #sidebar .sidebar-item-active:hover {
+  background: var(--brand-sidebar-active-bg, linear-gradient(135deg, var(--brand-primary-soft), color-mix(in srgb, var(--brand-secondary) 9%, transparent))) !important;
   border-right-color: var(--brand-primary) !important;
 }
 
 .dashboard-layout #sidebar .sidebar-item-active .sidebar-icon,
-.dashboard-layout #sidebar .sidebar-item-active .sidebar-label {
-  color: var(--brand-primary) !important;
+.dashboard-layout #sidebar .sidebar-item-active:hover .sidebar-icon {
+  color: var(--brand-sidebar-active-icon, var(--brand-primary)) !important;
+}
+
+.dashboard-layout #sidebar .sidebar-item-active .sidebar-label,
+.dashboard-layout #sidebar .sidebar-item-active:hover .sidebar-label {
+  color: var(--brand-sidebar-active-label, var(--brand-secondary, #1B2A5B)) !important;
+}
+
+.dashboard-layout #sidebar[data-sidebar-theme="light"] .sidebar-item-active .sidebar-label,
+.dashboard-layout #sidebar[data-sidebar-theme="light"] .sidebar-item-active:hover .sidebar-label {
+  color: var(--brand-secondary, #1B2A5B) !important;
+}
+
+.dashboard-layout #sidebar[data-sidebar-theme="dark"] .sidebar-item-active .sidebar-label,
+.dashboard-layout #sidebar[data-sidebar-theme="dark"] .sidebar-item-active:hover .sidebar-label {
+  color: var(--brand-sidebar-text, #FFFFFF) !important;
+}
+
+.dashboard-layout #sidebar .sidebar-submenu {
+  border-color: color-mix(in srgb, var(--brand-sidebar-text, #0F172A) 15%, transparent) !important;
+}
+
+.dashboard-layout #sidebar .sidebar-subitem,
+.dashboard-layout #sidebar .sidebar-subitem .sidebar-subitem-icon {
+  color: var(--brand-sidebar-muted, #475569) !important;
+}
+
+.dashboard-layout #sidebar .sidebar-subitem .sidebar-label {
+  color: inherit !important;
+}
+
+.dashboard-layout #sidebar .sidebar-subitem:hover {
+  background: var(--brand-sidebar-hover, rgba(15, 23, 42, 0.05)) !important;
+  color: var(--brand-sidebar-text, #0F172A) !important;
+}
+
+.dashboard-layout #sidebar .sidebar-subitem:hover .sidebar-subitem-icon {
+  color: var(--brand-sidebar-text, #0F172A) !important;
+}
+
+.dashboard-layout #sidebar .sidebar-subitem.sidebar-subitem-active,
+.dashboard-layout #sidebar .sidebar-subitem.sidebar-subitem-active:hover {
+  background: var(--brand-sidebar-active-bg, var(--brand-primary-soft)) !important;
+  color: var(--brand-sidebar-active-label, var(--brand-secondary, #1B2A5B)) !important;
+  border-left-color: var(--brand-primary) !important;
+}
+
+.dashboard-layout #sidebar[data-sidebar-theme="light"] .sidebar-subitem.sidebar-subitem-active,
+.dashboard-layout #sidebar[data-sidebar-theme="light"] .sidebar-subitem.sidebar-subitem-active:hover {
+  color: var(--brand-secondary, #1B2A5B) !important;
+}
+
+.dashboard-layout #sidebar[data-sidebar-theme="dark"] .sidebar-subitem.sidebar-subitem-active,
+.dashboard-layout #sidebar[data-sidebar-theme="dark"] .sidebar-subitem.sidebar-subitem-active:hover {
+  color: var(--brand-sidebar-text, #FFFFFF) !important;
+}
+
+.dashboard-layout #sidebar .sidebar-subitem.sidebar-subitem-active .sidebar-subitem-icon,
+.dashboard-layout #sidebar .sidebar-subitem.sidebar-subitem-active:hover .sidebar-subitem-icon {
+  color: var(--brand-sidebar-active-icon, var(--brand-primary)) !important;
+}
+
+.dashboard-layout #sidebar .sidebar-active-dot {
+  background-color: var(--brand-primary) !important;
 }
 
 .dashboard-layout .text-orange-400,
@@ -78,23 +161,31 @@
 
 .dashboard-layout .bg-orange-50,
 .dashboard-layout .bg-orange-50\/40,
-.dashboard-layout .bg-orange-50\/60 {
+.dashboard-layout .bg-orange-50\/60,
+.dashboard-layout .bg-orange-50\/70 {
   background-color: var(--brand-primary-soft) !important;
 }
 
-.dashboard-layout .bg-orange-100 {
+.dashboard-layout .bg-orange-100,
+.dashboard-layout .hover\:bg-orange-100:hover {
   background-color: var(--brand-primary-muted) !important;
 }
 
 .dashboard-layout .border-orange-100,
 .dashboard-layout .border-orange-200,
-.dashboard-layout .border-orange-300,
-.dashboard-layout [class~="border-[#F7941D]"],
-.dashboard-layout [class~="border-[#f7941d]"] {
+.dashboard-layout .border-orange-300 {
   border-color: var(--brand-primary-muted) !important;
 }
 
-.dashboard-layout .hover\:bg-orange-100:hover,
+.dashboard-layout .border-orange-400,
+.dashboard-layout [class~="border-[#F7941D]"],
+.dashboard-layout [class~="border-[#f7941d]"] {
+  border-color: var(--brand-primary) !important;
+}
+
+.dashboard-layout :is(button, a).bg-orange-500:not(:disabled):hover,
+.dashboard-layout :is(button, a).bg-orange-600:not(:disabled):hover,
+.dashboard-layout :is(button, a)[class~="bg-[#F7941D]"]:not(:disabled):hover,
 .dashboard-layout .hover\:bg-orange-500:hover,
 .dashboard-layout .hover\:bg-orange-600:hover,
 .dashboard-layout [class~="hover:bg-[#e8831a]"]:hover,
@@ -113,6 +204,7 @@
   color: var(--brand-primary-hover) !important;
 }
 
+.dashboard-layout .focus\:border-orange-300:focus,
 .dashboard-layout .focus\:border-orange-400:focus,
 .dashboard-layout .focus\:border-orange-500:focus,
 .dashboard-layout [class~="focus:border-[#F7941D]"]:focus,
@@ -166,9 +258,22 @@
   color: var(--brand-on-secondary) !important;
 }
 
-/* Global Flat Design - Remove all shadows */
-.dashboard-layout *,
-.dashboard-layout ::before,
-.dashboard-layout ::after {
-  box-shadow: none !important;
+/* Flat-first cards & surfaces: keep cards flat with crisp hairline borders */
+.dashboard-layout :is(.shadow, .shadow-xs, .shadow-sm, .shadow-md, .shadow-lg):not(.ui-popover):not(.ui-modal):not(.dropdown-animate):not([role="dialog"]):not([popover]):not(dialog) {
+  box-shadow: none;
+}
+
+/* Preserve crisp micro-elevation on floating popovers, dropdowns, and modal dialogs */
+.dashboard-layout :is(.ui-popover, .dropdown-animate, [popover]) {
+  border-color: #E2E8F0;
+  box-shadow: 0 10px 26px -8px rgba(15, 23, 42, 0.14), 0 2px 6px -1px rgba(15, 23, 42, 0.06);
+}
+
+.dashboard-layout :is(.ui-modal, [role="dialog"], dialog:modal) {
+  box-shadow: 0 20px 44px -12px rgba(15, 23, 42, 0.18), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+}
+
+.dashboard-layout :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand-primary, #0E60A8);
+  outline-offset: 2px;
 }

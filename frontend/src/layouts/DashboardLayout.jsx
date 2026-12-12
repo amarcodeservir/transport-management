@@ -17,12 +17,18 @@ import '../styles/dashboardTheme.css';
 
 export default function DashboardLayout() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const navigate = useNavigate();
 
   // Read user info from localStorage
   const user = React.useMemo(() => {
-    const storedUser = localStorage.getItem("user");
-    return storedUser ? JSON.parse(storedUser) : null;
+    try {
+      const storedUser = localStorage.getItem("user");
+      return storedUser ? JSON.parse(storedUser) : null;
+    } catch {
+      localStorage.removeItem("user");
+      return null;
+    }
   }, []);
   const organizationId = user?.organization_id || null;
   const initialBranding = React.useMemo(() => readCachedBranding(organizationId), [organizationId]);
@@ -91,14 +97,22 @@ export default function DashboardLayout() {
   return (
     <div className="dashboard-layout flex h-screen overflow-hidden bg-[#F8FAFC] text-slate-800" style={getThemeStyle(branding)}>
       {/* Sidebar handles its own width and responsiveness */}
-      <Sidebar isCollapsed={isSidebarCollapsed} setIsCollapsed={setIsSidebarCollapsed} branding={branding} />
+      <Sidebar
+        isCollapsed={isSidebarCollapsed}
+        setIsCollapsed={setIsSidebarCollapsed}
+        isMobileOpen={isMobileSidebarOpen}
+        setIsMobileOpen={setIsMobileSidebarOpen}
+        branding={branding}
+      />
       
       {/* Main Content Area */}
       <div className="dashboard-shell flex-1 flex flex-col overflow-hidden w-full relative">
         <DashboardHeader 
           isSidebarCollapsed={isSidebarCollapsed} 
           onMenuToggle={() => setIsSidebarCollapsed(!isSidebarCollapsed)} 
+          onMobileMenuToggle={() => setIsMobileSidebarOpen((open) => !open)}
           user={user}
+          branding={branding}
           onLogout={handleLogout}
           onNavigate={navigate}
         />

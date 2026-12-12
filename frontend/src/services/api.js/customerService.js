@@ -1,8 +1,8 @@
 import api from "../axiosInstance.js";
 
 // Get all customers
-export const getAllCustomers = async () => {
-  const response = await api.get("/customers");
+export const getAllCustomers = async (params = {}) => {
+  const response = await api.get("/customers", { params });
   return response.data;
 };
 

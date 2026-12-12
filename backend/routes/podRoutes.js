@@ -6,7 +6,7 @@ const router = express.Router();
 router.use(verifyToken);
 const roles = authorizeRoles("super_admin", "organization_admin", "driver");
 const viewRoles = authorizeRoles("super_admin", "organization_admin", "driver", "customer");
-router.get("/deliveries", roles, getDeliveries);
+router.get("/deliveries", viewRoles, getDeliveries);
 router.get("/files/:filename", viewRoles, viewDeliveryPod);
 router.post("/:id/submit", roles, handlePodUpload, submitDeliveryPod);
 router.patch("/:id/status", roles, updateDeliveryStatus);

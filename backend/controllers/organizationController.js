@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Organization from "../model/Organization.js";
 import User from "../model/User.js";
 import Vehicle from "../model/Vehicle.js";
@@ -39,6 +40,7 @@ const organizationSettingFields = [
   "browser_title",
   "favicon",
   ...themeFields,
+  "sidebar_color",
   "timezone",
   "currency",
   "date_format",
@@ -134,6 +136,7 @@ export const getOrganizationBranding = async (req, res) => {
           primary_color: "#F7941D",
           secondary_color: "#1B2A5B",
           accent_color: "#2563EB",
+          sidebar_color: "#FFFFFF",
           is_default: true,
         },
       });
@@ -255,7 +258,7 @@ export const uploadMyBrandingAssets = async (req, res) => {
         .status(400)
         .json({
           success: false,
-          message: "Logo ya favicon file select karein",
+          message: "Please select a logo or favicon file",
         });
     }
     const organization = await Organization.findById(req.user.organization_id);
@@ -642,6 +645,12 @@ export const getOrganizationAdmins = async (req, res) => {
 
 export const updateOrganizationAdmin = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid organization admin ID" });
+    }
+
     const admin = await User.findOne({
       _id: req.params.id,
       role: "organization_admin",
@@ -651,15 +660,68 @@ export const updateOrganizationAdmin = async (req, res) => {
         .status(404)
         .json({ success: false, message: "Organization admin not found" });
 
-    const { name, phone, status } = req.body;
-    if (name) admin.name = name;
-    if (phone !== undefined) admin.phone = phone;
-    if (status) admin.status = status;
+    const { name, email, phone, organization_id, status } = req.body;
+
+    if (email !== undefined) {
+      const normalizedEmail = String(email).trim().toLowerCase();
+      if (!normalizedEmail) {
+        return res
+          .status(400)
+          .json({ success: false, message: "Valid email is required" });
+      }
+      if (normalizedEmail !== admin.email) {
+        const existingEmail = await User.findOne({
+          email: normalizedEmail,
+          _id: { $ne: admin._id },
+        });
+        if (existingEmail) {
+          return res
+            .status(409)
+            .json({ success: false, message: "Email already registered" });
+        }
+        admin.email = normalizedEmail;
+      }
+    }
+
+    if (organization_id !== undefined) {
+      const nextOrgId =
+        typeof organization_id === "object" && organization_id !== null
+          ? organization_id.id || organization_id._id
+          : organization_id;
+      if (!nextOrgId || !mongoose.Types.ObjectId.isValid(nextOrgId)) {
+        return res
+          .status(400)
+          .json({ success: false, message: "Invalid organization_id" });
+      }
+      if (String(nextOrgId) !== String(admin.organization_id || "")) {
+        const organization = await Organization.findById(nextOrgId);
+        if (!organization) {
+          return res
+            .status(404)
+            .json({ success: false, message: "Organization not found" });
+        }
+        admin.organization_id = organization._id;
+      }
+    }
+
+    if (name !== undefined && String(name).trim()) {
+      admin.name = String(name).trim();
+    }
+    if (phone !== undefined) {
+      admin.phone = phone || null;
+    }
+    if (status !== undefined && String(status).trim()) {
+      admin.status = status;
+    }
 
     await admin.save();
+    const data = admin.toJSON();
+    delete data.password;
+
     res.json({
       success: true,
       message: "Organization admin updated successfully",
+      data,
     });
   } catch (error) {
     res

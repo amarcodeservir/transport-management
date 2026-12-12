@@ -1,9 +1,11 @@
+import mongoose from "mongoose";
 import Shipment from "../model/Shipment.js";
 import ShipmentParty from "../model/ShipmentParty.js";
 import ShipmentPackage from "../model/ShipmentPackage.js";
 import ShipmentItem from "../model/ShipmentItem.js";
 import ShipmentCharge from "../model/ShipmentCharge.js";
 import ShipmentTracking from "../model/ShipmentTracking.js";
+import ShipmentAssignment from "../model/ShipmentAssignment.js";
 import Vehicle from "../model/Vehicle.js";
 import Driver from "../model/Driver.js";
 import User from "../model/User.js";
@@ -28,6 +30,54 @@ const hasChargeAmount = (charge = {}) => [
   "freight_charge", "loading_charge", "unloading_charge", "fuel_surcharge",
   "insurance_charge", "other_charge", "discount_amount", "tax_amount"
 ].some((field) => toChargeAmount(charge[field]) > 0);
+
+const upsertShipmentParty = async (shipmentId, partyType, data) => {
+  if (!data || typeof data !== "object") return;
+  let party = await ShipmentParty.findOne({
+    shipment_id: shipmentId,
+    party_type: { $in: [partyType, partyType.toUpperCase()] },
+  });
+  if (!party) {
+    party = new ShipmentParty({ shipment_id: shipmentId, party_type: partyType });
+  } else {
+    party.party_type = partyType;
+  }
+
+  const fields = [
+    "name", "company_name", "gstin", "mobile", "phone",
+    "email", "address", "city", "state", "pincode"
+  ];
+  for (const field of fields) {
+    if (data[field] !== undefined) {
+      party[field] = data[field] || null;
+    }
+  }
+  await party.save();
+};
+
+const upsertShipmentCharge = async (shipmentId, chargesInput) => {
+  const chargeRows = Array.isArray(chargesInput)
+    ? chargesInput
+    : (chargesInput ? [chargesInput] : []);
+  const chargeObj = chargeRows[0];
+  if (!chargeObj || typeof chargeObj !== "object") return;
+
+  let charge = await ShipmentCharge.findOne({ shipment_id: shipmentId });
+  if (!charge) {
+    charge = new ShipmentCharge({ shipment_id: shipmentId });
+  }
+
+  const chargeFields = [
+    "freight_charge", "loading_charge", "unloading_charge", "fuel_surcharge",
+    "insurance_charge", "other_charge", "tax_amount", "discount_amount"
+  ];
+  for (const field of chargeFields) {
+    if (chargeObj[field] !== undefined) {
+      charge[field] = toChargeAmount(chargeObj[field]);
+    }
+  }
+  await charge.save();
+};
 
 /*
 |--------------------------------------------------------------------------
@@ -267,28 +317,62 @@ export const getAllShipments = async (req, res) => {
       filter.organization_id = req.user?.organization_id;
     }
 
-    if (req.query.status) {
-      filter.current_status = req.query.status.toUpperCase();
+    const conditions = [];
+    const requestedStatus = req.query.status ? String(req.query.status).trim().toUpperCase() : "";
+    const assignmentScope = req.query.assignment_scope ? String(req.query.assignment_scope).trim().toLowerCase() : "";
+
+    if (assignmentScope === "active") {
+      const assignmentFilter = { status: { $in: ["ASSIGNED", "ACCEPTED"] } };
+      if (req.user?.role !== "super_admin" && req.user?.role !== "customer") {
+        assignmentFilter.organization_id = req.user?.organization_id;
+      }
+      const activeAssignments = await ShipmentAssignment.find(assignmentFilter).select("shipment_id");
+      const activeShipmentIds = activeAssignments.map((a) => a.shipment_id);
+
+      if (requestedStatus === "ASSIGNED") {
+        conditions.push({
+          $or: [
+            { current_status: "ASSIGNED" },
+            { _id: { $in: activeShipmentIds } },
+          ],
+        });
+      } else {
+        conditions.push({ _id: { $in: activeShipmentIds } });
+        if (requestedStatus) {
+          conditions.push({ current_status: requestedStatus });
+        }
+      }
+    } else if (requestedStatus) {
+      conditions.push({ current_status: requestedStatus });
     }
 
     if (req.query.search && String(req.query.search).trim()) {
       const escaped = String(req.query.search).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const regex = new RegExp(escaped, "i");
-      filter.$or = [
-        { tracking_number: regex },
-        { origin: regex },
-        { destination: regex },
-      ];
+      conditions.push({
+        $or: [
+          { shipment_number: regex },
+          { tracking_number: regex },
+          { lr_number: regex },
+          { ref_number: regex },
+          { origin: regex },
+          { destination: regex },
+        ],
+      });
+    }
+
+    if (conditions.length > 0) {
+      filter.$and = conditions;
     }
 
     const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-    const limit = hasPagination ? Math.max(1, parseInt(req.query.limit, 10) || 20) : 0;
+    const limit = hasPagination ? Math.min(500, Math.max(1, parseInt(req.query.limit, 10) || 20)) : 0;
 
     let shipmentsQuery = Shipment.find(filter)
       .populate("customer_id", "name company_name email phone")
       .populate("vehicle_id", "vehicle_number vehicle_type")
-      .populate("driver_id", "name mobile")
+      .populate("driver_id", "name mobile phone license_number")
       .sort({ created_at: -1 });
 
     if (limit > 0) {
@@ -300,22 +384,69 @@ export const getAllShipments = async (req, res) => {
       hasPagination ? Shipment.countDocuments(filter) : Promise.resolve(0),
     ]);
 
-    const data = await Promise.all(shipments.map(async (s) => {
+    const shipmentIds = shipments.map((s) => s._id);
+    const [parties, chargeRows, activeAssignments] = shipmentIds.length
+      ? await Promise.all([
+          ShipmentParty.find({ shipment_id: { $in: shipmentIds } }),
+          ShipmentCharge.find({ shipment_id: { $in: shipmentIds } }),
+          ShipmentAssignment.find({
+            shipment_id: { $in: shipmentIds },
+            status: { $in: ["ASSIGNED", "ACCEPTED"] },
+          }).sort({ assigned_at: -1 }),
+        ])
+      : [[], [], []];
+
+    const senderMap = new Map();
+    const receiverMap = new Map();
+    for (const party of parties) {
+      const key = String(party.shipment_id);
+      const type = String(party.party_type || "").toLowerCase();
+      if (type === "sender" && !senderMap.has(key)) senderMap.set(key, party);
+      if (type === "receiver" && !receiverMap.has(key)) receiverMap.set(key, party);
+    }
+
+    const chargeMap = new Map();
+    for (const charge of chargeRows) {
+      const key = String(charge.shipment_id);
+      if (!chargeMap.has(key)) chargeMap.set(key, charge);
+    }
+
+    const assignmentMap = new Map();
+    for (const assignment of activeAssignments) {
+      const key = String(assignment.shipment_id);
+      if (!assignmentMap.has(key)) assignmentMap.set(key, assignment);
+    }
+
+    const data = shipments.map((s) => {
       const doc = s.toJSON();
-      const sender = await ShipmentParty.findOne({ shipment_id: s._id, party_type: "sender" });
-      const receiver = await ShipmentParty.findOne({ shipment_id: s._id, party_type: "receiver" });
-      const charges = await ShipmentCharge.findOne({ shipment_id: s._id });
+      const key = String(s._id);
+      const sender = senderMap.get(key) || null;
+      const receiver = receiverMap.get(key) || null;
+      const charges = chargeMap.get(key) || null;
+      const activeAssignment = assignmentMap.get(key) || null;
+      const totalCharges = charges ? calculateChargeTotal(charges) : 0;
 
       return {
         ...doc,
         Customer: s.customer_id,
         Vehicle: s.vehicle_id,
         Driver: s.driver_id,
+        vehicle_number: s.vehicle_id?.vehicle_number || null,
+        vehicle_type: s.vehicle_id?.vehicle_type || null,
+        driver_name: s.driver_id?.name || null,
+        driver_mobile: s.driver_id?.mobile || s.driver_id?.phone || null,
+        driver_license_number: s.driver_id?.license_number || null,
         sender_name: sender?.name || null,
+        sender_mobile: sender?.mobile || sender?.phone || null,
+        sender_city: sender?.city || null,
         receiver_name: receiver?.name || null,
-        total_charges: charges ? calculateChargeTotal(charges) : 0,
+        receiver_mobile: receiver?.mobile || receiver?.phone || null,
+        receiver_city: receiver?.city || null,
+        total_charges: totalCharges,
+        total_amount: totalCharges,
+        active_assignment_status: activeAssignment?.status || null,
       };
-    }));
+    });
 
     const response = { success: true, data };
     if (hasPagination) {
@@ -342,6 +473,9 @@ export const getAllShipments = async (req, res) => {
 export const getShipmentById = async (req, res) => {
   try {
     const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: "Invalid shipment ID" });
+    }
     const filter = { _id: id };
 
     if (req.user?.role === "customer") {
@@ -353,7 +487,7 @@ export const getShipmentById = async (req, res) => {
     const shipment = await Shipment.findOne(filter)
       .populate("customer_id", "name company_name email phone")
       .populate("vehicle_id", "vehicle_number vehicle_type")
-      .populate("driver_id", "name mobile");
+      .populate("driver_id", "name mobile phone license_number");
 
     if (!shipment) {
       return res.status(404).json({ success: false, message: "Shipment not found" });
@@ -367,8 +501,8 @@ export const getShipmentById = async (req, res) => {
       ShipmentTracking.find({ shipment_id: shipment._id }).sort({ tracking_date: -1 }),
     ]);
 
-    const sender = parties.find((p) => p.party_type === "sender") || null;
-    const receiver = parties.find((p) => p.party_type === "receiver") || null;
+    const sender = parties.find((p) => String(p.party_type).toLowerCase() === "sender") || null;
+    const receiver = parties.find((p) => String(p.party_type).toLowerCase() === "receiver") || null;
 
     res.json({
       success: true,
@@ -399,37 +533,66 @@ export const getShipmentById = async (req, res) => {
 export const updateShipment = async (req, res) => {
   try {
     const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: "Invalid shipment ID" });
+    }
     const filter = { _id: id };
-    const orgFilter = {};
     if (req.user?.role !== "super_admin") {
       filter.organization_id = req.user?.organization_id;
-      orgFilter.organization_id = req.user?.organization_id;
     }
 
-    const [shipment, vehicle, driver] = await Promise.all([
-      Shipment.findOne(filter),
-      Vehicle.findOne({ _id: vehicle_id, ...orgFilter }),
-      Driver.findOne({ _id: driver_id, ...orgFilter }),
-    ]);
-    if (!shipment || !vehicle || !driver) {
-      return res.status(404).json({ success: false, message: "Shipment, vehicle or driver not found" });
+    const shipment = await Shipment.findOne(filter);
+    if (!shipment) {
+      return res.status(404).json({ success: false, message: "Shipment not found" });
     }
 
-    const complianceError = validateAssignmentCompliance(shipment, vehicle, driver);
-    if (complianceError) {
-      return res.status(400).json({ success: false, message: complianceError });
+    if (req.body.shipment_number !== undefined) {
+      const nextShipmentNumber = String(req.body.shipment_number || "").trim();
+      if (nextShipmentNumber && nextShipmentNumber !== shipment.shipment_number) {
+        const existingShipment = await Shipment.findOne({
+          shipment_number: nextShipmentNumber,
+          _id: { $ne: shipment._id },
+        });
+        if (existingShipment) {
+          return res.status(409).json({ success: false, message: "Shipment number already exists" });
+        }
+        shipment.shipment_number = nextShipmentNumber;
+      }
+    }
+
+    if (req.body.booking_date) {
+      shipment.booking_date = req.body.booking_date;
+    }
+    if (req.body.weight !== undefined) {
+      shipment.weight = Number(req.body.weight) || 0;
+    }
+
+    const nullableDateFields = ["shipment_date", "pickup_date", "expected_delivery_date"];
+    for (const key of nullableDateFields) {
+      if (req.body[key] !== undefined) {
+        shipment[key] = req.body[key] || null;
+      }
     }
 
     const allowedFields = [
-      "origin", "destination", "weight", "shipment_type", "service_type",
-      "mode", "payment_mode", "expected_delivery_date", "remarks", "lr_number"
+      "origin", "destination", "shipment_type", "service_type",
+      "mode", "payment_mode", "remarks", "lr_number",
+      "ref_number", "indent_number"
     ];
-
     for (const key of allowedFields) {
-      if (req.body[key] !== undefined) shipment[key] = req.body[key];
+      if (req.body[key] !== undefined) {
+        shipment[key] = req.body[key] === "" ? null : req.body[key];
+      }
     }
 
     await shipment.save();
+
+    await Promise.all([
+      req.body.sender ? upsertShipmentParty(shipment._id, "sender", req.body.sender) : Promise.resolve(),
+      req.body.receiver ? upsertShipmentParty(shipment._id, "receiver", req.body.receiver) : Promise.resolve(),
+      req.body.charges !== undefined ? upsertShipmentCharge(shipment._id, req.body.charges) : Promise.resolve(),
+    ]);
+
     res.json({ success: true, message: "Shipment updated successfully", data: shipment });
   } catch (error) {
     console.error("Update Shipment Error:", error);
@@ -445,25 +608,17 @@ export const updateShipment = async (req, res) => {
 export const approveShipment = async (req, res) => {
   try {
     const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: "Invalid shipment ID" });
+    }
     const filter = { _id: id };
-    const orgFilter = {};
     if (req.user?.role !== "super_admin") {
       filter.organization_id = req.user?.organization_id;
-      orgFilter.organization_id = req.user?.organization_id;
     }
 
-    const [shipment, vehicle, driver] = await Promise.all([
-      Shipment.findOne(filter),
-      Vehicle.findOne({ _id: vehicle_id, ...orgFilter }),
-      Driver.findOne({ _id: driver_id, ...orgFilter }),
-    ]);
-    if (!shipment || !vehicle || !driver) {
-      return res.status(404).json({ success: false, message: "Shipment, vehicle or driver not found" });
-    }
-
-    const complianceError = validateAssignmentCompliance(shipment, vehicle, driver);
-    if (complianceError) {
-      return res.status(400).json({ success: false, message: complianceError });
+    const shipment = await Shipment.findOne(filter);
+    if (!shipment) {
+      return res.status(404).json({ success: false, message: "Shipment not found" });
     }
 
     if (shipment.current_status !== "PENDING") {
@@ -496,8 +651,14 @@ export const assignShipment = async (req, res) => {
     const { id } = req.params;
     const { vehicle_id, driver_id, remarks } = req.body;
 
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: "Invalid shipment ID" });
+    }
     if (!vehicle_id || !driver_id) {
       return res.status(400).json({ success: false, message: "vehicle_id and driver_id are required" });
+    }
+    if (!mongoose.Types.ObjectId.isValid(vehicle_id) || !mongoose.Types.ObjectId.isValid(driver_id)) {
+      return res.status(400).json({ success: false, message: "Invalid vehicle_id or driver_id" });
     }
 
     const filter = { _id: id };
@@ -513,7 +674,7 @@ export const assignShipment = async (req, res) => {
       Driver.findOne({ _id: driver_id, ...orgFilter }),
     ]);
     if (!shipment || !vehicle || !driver) {
-      return res.status(404).json({ success: false, message: "Shipment, vehicle or driver not found" });
+      return res.status(404).json({ success: false, message: "Shipment, vehicle, or driver not found" });
     }
 
     const complianceError = validateAssignmentCompliance(shipment, vehicle, driver);
@@ -552,28 +713,24 @@ export const updateShipmentStatus = async (req, res) => {
     const { id } = req.params;
     const { status, remarks } = req.body;
 
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: "Invalid shipment ID" });
+    }
+    if (!status || !String(status).trim()) {
+      return res.status(400).json({ success: false, message: "Status is required" });
+    }
+
     const filter = { _id: id };
-    const orgFilter = {};
     if (req.user?.role !== "super_admin") {
       filter.organization_id = req.user?.organization_id;
-      orgFilter.organization_id = req.user?.organization_id;
     }
 
-    const [shipment, vehicle, driver] = await Promise.all([
-      Shipment.findOne(filter),
-      Vehicle.findOne({ _id: vehicle_id, ...orgFilter }),
-      Driver.findOne({ _id: driver_id, ...orgFilter }),
-    ]);
-    if (!shipment || !vehicle || !driver) {
-      return res.status(404).json({ success: false, message: "Shipment, vehicle or driver not found" });
+    const shipment = await Shipment.findOne(filter);
+    if (!shipment) {
+      return res.status(404).json({ success: false, message: "Shipment not found" });
     }
 
-    const complianceError = validateAssignmentCompliance(shipment, vehicle, driver);
-    if (complianceError) {
-      return res.status(400).json({ success: false, message: complianceError });
-    }
-
-    const newStatus = String(status).toUpperCase();
+    const newStatus = String(status).trim().toUpperCase();
     shipment.current_status = newStatus;
     await shipment.save();
 
@@ -583,7 +740,7 @@ export const updateShipmentStatus = async (req, res) => {
       remarks: remarks || `Status updated to ${newStatus}`,
     });
 
-    res.json({ success: true, message: "Shipment status updated", data: shipment });
+    res.json({ success: true, message: "Shipment status updated successfully", data: shipment });
   } catch (error) {
     console.error("Update Shipment Status Error:", error);
     res.status(500).json({ success: false, message: "Failed to update shipment status", error: error.message });
@@ -598,25 +755,17 @@ export const updateShipmentStatus = async (req, res) => {
 export const deleteShipment = async (req, res) => {
   try {
     const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: "Invalid shipment ID" });
+    }
     const filter = { _id: id };
-    const orgFilter = {};
     if (req.user?.role !== "super_admin") {
       filter.organization_id = req.user?.organization_id;
-      orgFilter.organization_id = req.user?.organization_id;
     }
 
-    const [shipment, vehicle, driver] = await Promise.all([
-      Shipment.findOne(filter),
-      Vehicle.findOne({ _id: vehicle_id, ...orgFilter }),
-      Driver.findOne({ _id: driver_id, ...orgFilter }),
-    ]);
-    if (!shipment || !vehicle || !driver) {
-      return res.status(404).json({ success: false, message: "Shipment, vehicle or driver not found" });
-    }
-
-    const complianceError = validateAssignmentCompliance(shipment, vehicle, driver);
-    if (complianceError) {
-      return res.status(400).json({ success: false, message: complianceError });
+    const shipment = await Shipment.findOne(filter);
+    if (!shipment) {
+      return res.status(404).json({ success: false, message: "Shipment not found" });
     }
 
     await Promise.all([

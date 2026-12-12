@@ -1,4 +1,6 @@
-﻿import React, { useEffect, useState } from "react";
+﻿/* eslint-disable react/prop-types */
+import React, { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
   Plus,
@@ -67,6 +69,7 @@ function Field({ label, icon: Icon, children, span }) {
 }
 
 export default function Customers() {
+  const [searchParams] = useSearchParams();
   const [customers, setCustomers] = useState([]);
   const [isLoadingData, setIsLoadingData] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
@@ -75,11 +78,16 @@ export default function Customers() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => searchParams.get("search") || "");
   const [justAddedCode, setJustAddedCode] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [isDeleteClosing, setIsDeleteClosing] = useState(false);
   const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    const paramSearch = searchParams.get("search");
+    if (paramSearch !== null) setQuery(paramSearch);
+  }, [searchParams]);
 
   const user = React.useMemo(() => {
     const storedUser = localStorage.getItem("user");
@@ -89,7 +97,7 @@ export default function Customers() {
   const fetchCustomers = async () => {
     try {
       setIsLoadingData(true);
-      const result = await getAllCustomers();
+      const result = await getAllCustomers({ limit: 200 });
       setCustomers(result.data || []);
     } catch (error) {
       console.error("Failed to fetch customers:", error);
@@ -241,14 +249,14 @@ export default function Customers() {
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-2xl font-semibold text-slate-900">Customers</h1>
-            <p className="text-slate-500 text-sm mt-1">{customers.length} customers on file</p>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Customers</h1>
+            <p className="text-slate-500 text-sm mt-1 tabular-nums">{customers.length} customers on file</p>
           </div>
           <div className="flex items-center gap-2">
             {isAdminLikeRole(user?.role) && (
               <button
                 onClick={openCreateModal}
-                className="group flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#F7941D] text-white font-medium text-sm hover:bg-[#e8831a] active:scale-[0.98] transition-all shadow-sm hover:shadow-md"
+                className="group flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#F7941D] text-white font-medium text-sm hover:bg-[#e8831a] active:scale-[0.98] transition-all cursor-pointer"
               >
                 <Plus size={17} className="transition-transform group-hover:rotate-90 duration-200" />
                 New Customer
@@ -293,7 +301,7 @@ export default function Customers() {
                     className={`border-b border-slate-100 last:border-0 hover:bg-slate-50 transition-colors ${c.customer_code === justAddedCode ? "row-new" : ""}`}
                   >
                     <td className="py-3 px-4">
-                      <span className="text-xs font-mono font-medium text-slate-500">{c.customer_code}</span>
+                      <span className="text-xs font-mono font-medium text-slate-500 tabular-nums">{c.customer_code}</span>
                     </td>
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-3">
@@ -376,7 +384,9 @@ export default function Customers() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm backdrop-anim pt-20" onClick={closeModal}>
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-3xl max-h-[85vh] overflow-y-auto bg-white rounded-2xl shadow-2xl ${isClosing ? "modal-anim-out" : "modal-anim"}`}
+            role="dialog"
+            aria-modal="true"
+            className={`ui-modal w-full max-w-3xl max-h-[85vh] overflow-y-auto bg-white rounded-2xl border border-slate-200 ${isClosing ? "modal-anim-out" : "modal-anim"}`}
           >
             <div className="sticky top-0 bg-white z-10 flex items-center justify-between px-6 py-5 border-b border-slate-100">
               <div className="flex items-center gap-3">
@@ -506,7 +516,9 @@ export default function Customers() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm backdrop-anim" onClick={closeDeleteModal}>
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6 ${isDeleteClosing ? "modal-anim-out" : "modal-anim"}`}
+            role="dialog"
+            aria-modal="true"
+            className={`ui-modal w-full max-w-sm bg-white rounded-2xl border border-slate-200 p-6 ${isDeleteClosing ? "modal-anim-out" : "modal-anim"}`}
           >
             <div className="flex items-start gap-4">
               <div className="h-11 w-11 rounded-full bg-red-50 flex items-center justify-center shrink-0">

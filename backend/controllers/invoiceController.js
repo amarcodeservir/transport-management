@@ -14,7 +14,6 @@ const getInvoiceReadFilter = (req, invoiceId = null) => {
   if (invoiceId) filter._id = invoiceId;
 
   if (req.user?.role === "customer") {
-    filter.organization_id = req.user?.organization_id;
     filter.customer_id = req.user.id;
   } else if (req.user?.role !== "super_admin") {
     filter.organization_id = req.user?.organization_id;
@@ -86,7 +85,9 @@ export const getInvoices = async (req, res) => {
 export const getInvoiceShipments = async (req, res) => {
   try {
     const filter = { current_status: "COMPLETED" };
-    if (req.user?.role !== "super_admin") {
+    if (req.user?.role === "customer") {
+      filter.customer_id = req.user.id;
+    } else if (req.user?.role !== "super_admin") {
       filter.organization_id = req.user?.organization_id;
     }
 
@@ -161,7 +162,7 @@ export const createInvoice = async (req, res) => {
     const subtotal = shipmentCharge + maintenanceCharge;
 
     if (subtotal <= 0) {
-      return res.status(409).json({ success: false, message: "Invoice banane se pehle shipment ya vehicle maintenance charge add karein" });
+      return res.status(409).json({ success: false, message: "Add a shipment charge or vehicle maintenance charge before generating an invoice" });
     }
 
     const tax = tax_amount === undefined ? money(c.tax_amount) : money(tax_amount);

@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from "react";
-import { X, Search } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { AlertTriangle, Pencil, Plus, Search, Trash2, Truck, X } from "lucide-react";
 import toast from "react-hot-toast";
-import { getVehicles, createVehicle } from "../../services/api.js/fleetService.js";
+import { createVehicle, deleteVehicle, getVehicles, updateVehicle } from "../../services/api.js/fleetService.js";
+import { formatDisplayDate, getExpiryStatus, toInputDate } from "../../utils/formatters.js";
 
 const initialFormState = {
   vehicle_number: "",
@@ -16,37 +18,101 @@ const initialFormState = {
   status: "AVAILABLE",
 };
 
+const vehicleTypeOptions = [
+  { value: "truck", label: "Truck" },
+  { value: "van", label: "Van" },
+  { value: "trailer", label: "Trailer" },
+  { value: "container", label: "Container" },
+  { value: "pickup", label: "Pickup" },
+];
+
 const vehicleStatusClass = (status) => {
   const normalized = String(status || "").toUpperCase();
-  if (normalized === "AVAILABLE" || normalized === "ACTIVE") return "bg-emerald-100 text-emerald-700";
-  if (normalized === "ASSIGNED") return "bg-blue-100 text-blue-700";
-  if (normalized === "MAINTENANCE") return "bg-amber-100 text-amber-700";
-  return "bg-red-100 text-red-700";
+  if (normalized === "AVAILABLE" || normalized === "ACTIVE") return "border-emerald-200 bg-emerald-50 text-emerald-700";
+  if (normalized === "ASSIGNED") return "border-blue-200 bg-blue-50 text-blue-700";
+  if (normalized === "MAINTENANCE") return "border-amber-200 bg-amber-50 text-amber-700";
+  return "border-red-200 bg-red-50 text-red-700";
+};
+
+const complianceBadge = (dateValue) => {
+  const status = getExpiryStatus(dateValue);
+  if (status === "EXPIRED") return { label: "Expired", cls: "border-red-200 bg-red-50 text-red-700" };
+  if (status === "EXPIRING_SOON") return { label: "Expiring Soon", cls: "border-amber-200 bg-amber-50 text-amber-700" };
+  if (status === "VALID") return { label: "Valid", cls: "border-emerald-200 bg-emerald-50 text-emerald-700" };
+  return null;
 };
 
 export default function Vehicles() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingVehicle, setEditingVehicle] = useState(null);
+  const [pendingDelete, setPendingDelete] = useState(null);
   const [vehicles, setVehicles] = useState([]);
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [form, setForm] = useState(initialFormState);
 
-  const fetchVehicles = async () => {
+  const fetchVehicles = useCallback(async () => {
     setLoading(true);
     try {
       const response = await getVehicles();
       setVehicles(response.data || []);
     } catch (error) {
-      toast.error("Failed to load vehicles.");
-      console.error(error);
+      toast.error(error.response?.data?.message || "Failed to load vehicles.");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchVehicles();
-  }, []);
+  }, [fetchVehicles]);
+
+  const filteredVehicles = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return vehicles.filter((v) => {
+      const matchesQuery =
+        !q ||
+        `${v.vehicle_number || ""} ${v.vehicle_type || ""} ${v.brand || ""} ${v.model || ""} ${v.fuel_type || ""}`
+          .toLowerCase()
+          .includes(q);
+      const normalizedStatus = String(v.status || "AVAILABLE").toUpperCase();
+      const matchesStatus = statusFilter === "ALL" || normalizedStatus === statusFilter;
+      return matchesQuery && matchesStatus;
+    });
+  }, [vehicles, query, statusFilter]);
+
+  const openCreateModal = () => {
+    setEditingVehicle(null);
+    setForm(initialFormState);
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (vehicle) => {
+    setEditingVehicle(vehicle);
+    setForm({
+      vehicle_number: vehicle.vehicle_number || "",
+      vehicle_type: vehicle.vehicle_type || "",
+      brand: vehicle.brand || "",
+      model: vehicle.model || "",
+      capacity: vehicle.capacity != null ? String(vehicle.capacity) : "",
+      fuel_type: vehicle.fuel_type || "",
+      insurance_expiry: toInputDate(vehicle.insurance_expiry),
+      fitness_expiry: toInputDate(vehicle.fitness_expiry),
+      permit_expiry: toInputDate(vehicle.permit_expiry),
+      status: String(vehicle.status || "AVAILABLE").toUpperCase(),
+    });
+    setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    if (saving) return;
+    setIsModalOpen(false);
+    setEditingVehicle(null);
+    setForm(initialFormState);
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -55,75 +121,221 @@ export default function Vehicles() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.vehicle_number || !form.vehicle_type) {
-      toast.error("Vehicle Number and Type are required.");
+    if (!form.vehicle_number.trim() || !form.vehicle_type) {
+      toast.error("Vehicle number and type are required.");
       return;
     }
 
+    const payload = {
+      vehicle_number: form.vehicle_number.trim().toUpperCase(),
+      vehicle_type: form.vehicle_type,
+      brand: form.brand.trim() || null,
+      model: form.model.trim() || null,
+      capacity: form.capacity !== "" ? String(form.capacity).trim() : null,
+      fuel_type: form.fuel_type || null,
+      insurance_expiry: form.insurance_expiry || null,
+      fitness_expiry: form.fitness_expiry || null,
+      permit_expiry: form.permit_expiry || null,
+      status: form.status || "AVAILABLE",
+    };
+
     setSaving(true);
     try {
-      await createVehicle(form);
-      toast.success("Vehicle created successfully!");
+      if (editingVehicle) {
+        await updateVehicle(editingVehicle.id || editingVehicle._id, payload);
+        toast.success("Vehicle updated successfully.");
+      } else {
+        await createVehicle(payload);
+        toast.success("Vehicle created successfully.");
+      }
       setForm(initialFormState);
+      setEditingVehicle(null);
       setIsModalOpen(false);
-      fetchVehicles();
+      await fetchVehicles();
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to create vehicle.");
+      toast.error(error.response?.data?.message || `Failed to ${editingVehicle ? "update" : "create"} vehicle.`);
     } finally {
       setSaving(false);
     }
   };
 
+  const handleDelete = async () => {
+    if (!pendingDelete) return;
+    setDeleting(true);
+    try {
+      await deleteVehicle(pendingDelete.id || pendingDelete._id);
+      toast.success("Vehicle deleted successfully.");
+      setPendingDelete(null);
+      await fetchVehicles();
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to delete vehicle.");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const hasCustomType =
+    form.vehicle_type && !vehicleTypeOptions.some((opt) => opt.value.toLowerCase() === form.vehicle_type.toLowerCase());
+
+  const renderComplianceCell = (vehicle) => {
+    const dates = [
+      { key: "Insurance", value: vehicle.insurance_expiry },
+      { key: "Fitness", value: vehicle.fitness_expiry },
+      { key: "Permit", value: vehicle.permit_expiry },
+    ];
+    const hasAny = dates.some((item) => Boolean(item.value));
+    if (!hasAny) {
+      return <span className="text-xs text-slate-400">No dates recorded</span>;
+    }
+
+    return (
+      <div className="space-y-1 text-xs">
+        {dates.map(({ key, value }) => {
+          const badge = complianceBadge(value);
+          return (
+            <div key={key} className="flex items-center gap-2">
+              <span className="w-16 text-slate-500">{key}:</span>
+              <span className="tabular-nums text-slate-700">{formatDisplayDate(value)}</span>
+              {badge && badge.label !== "Valid" && (
+                <span className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold ${badge.cls}`}>
+                  {badge.label}
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
   return (
-    <div className="min-h-screen bg-orange-50/40 p-4 lg:p-8 relative">
-      <div className="mx-auto max-w-[1400px] space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div className="min-h-full bg-slate-50 p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-[1440px] space-y-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-neutral-900">Vehicles</h1>
-            <p className="text-sm text-neutral-500 mt-0.5">
-              Manage your fleet vehicles.
-            </p>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-500">Fleet Management</p>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Vehicles</h1>
+            <p className="mt-0.5 text-sm text-slate-500">Manage fleet vehicles, capacities, and compliance expiry dates.</p>
           </div>
           <button
-            onClick={() => setIsModalOpen(true)}
-            className="self-start sm:self-auto inline-flex items-center gap-2 rounded-xl bg-[#ef8b1c] px-4 py-2 text-sm font-semibold text-white shadow hover:bg-[#f66402] hover:text-white transition"
+            type="button"
+            onClick={openCreateModal}
+            className="inline-flex items-center gap-2 self-start rounded-xl bg-[#ef8b1c] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#d97706] sm:self-auto"
           >
-            + Add Vehicle
+            <Plus size={16} /> Add Vehicle
           </button>
         </div>
 
-        <div className="rounded-2xl bg-white border border-neutral-200 shadow-sm overflow-hidden">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center">
+            <label className="relative flex-1">
+              <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search by vehicle number, type, brand, model, or fuel..."
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-4 text-sm text-slate-800 outline-none transition focus:border-orange-400 focus:bg-white"
+              />
+            </label>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              aria-label="Filter by vehicle status"
+              className="min-w-44 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 outline-none focus:border-orange-400"
+            >
+              <option value="ALL">All Statuses</option>
+              <option value="AVAILABLE">Available</option>
+              <option value="ASSIGNED">Assigned</option>
+              <option value="MAINTENANCE">Maintenance</option>
+              <option value="INACTIVE">Inactive</option>
+            </select>
+          </div>
+          <div className="mt-3 flex items-center justify-between px-1 text-xs text-slate-500">
+            <span className="tabular-nums">
+              Showing {filteredVehicles.length} of {vehicles.length} vehicles
+            </span>
+            {(query || statusFilter !== "ALL") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setStatusFilter("ALL");
+                }}
+                className="font-semibold text-orange-600 hover:text-orange-700"
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
           {loading ? (
-            <div className="p-20 flex justify-center items-center">
-              <div className="text-center text-neutral-400 text-sm">Loading vehicles...</div>
-            </div>
-          ) : vehicles.length === 0 ? (
-            <div className="p-20 flex justify-center items-center">
-              <div className="text-center text-neutral-400 text-sm">No vehicles found.</div>
+            <div className="p-16 text-center text-sm text-slate-400">Loading vehicles...</div>
+          ) : filteredVehicles.length === 0 ? (
+            <div className="flex flex-col items-center justify-center p-16 text-center">
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-400">
+                <Truck size={22} />
+              </span>
+              <p className="mt-3 text-sm font-semibold text-slate-700">
+                {vehicles.length ? "No vehicles match your filters" : "No vehicles found"}
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                {vehicles.length ? "Adjust your search query or status filter." : "Add your first vehicle to start managing fleet operations."}
+              </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm whitespace-nowrap">
-                <thead className="bg-neutral-50 text-neutral-600 font-medium border-b border-neutral-200">
+            <div tabIndex={0} role="region" aria-label="Vehicles table" className="overflow-x-auto">
+              <table className="w-full whitespace-nowrap text-left text-sm">
+                <thead className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
                   <tr>
-                    <th className="px-6 py-4">Vehicle Number</th>
-                    <th className="px-6 py-4">Type</th>
-                    <th className="px-6 py-4">Brand/Model</th>
-                    <th className="px-6 py-4">Capacity</th>
-                    <th className="px-6 py-4">Status</th>
+                    <th className="px-5 py-3.5">Vehicle</th>
+                    <th className="px-5 py-3.5">Type & Fuel</th>
+                    <th className="px-5 py-3.5">Brand / Model</th>
+                    <th className="px-5 py-3.5">Capacity</th>
+                    <th className="px-5 py-3.5">Compliance Dates</th>
+                    <th className="px-5 py-3.5">Status</th>
+                    <th className="px-5 py-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-neutral-100">
-                  {vehicles.map((v) => (
-                    <tr key={v.id} className="hover:bg-neutral-50 transition-colors">
-                      <td className="px-6 py-4 font-medium text-neutral-900">{v.vehicle_number}</td>
-                      <td className="px-6 py-4 text-neutral-600 capitalize">{v.vehicle_type}</td>
-                      <td className="px-6 py-4 text-neutral-600">{v.brand} {v.model}</td>
-                      <td className="px-6 py-4 text-neutral-600">{v.capacity} Tons</td>
-                      <td className="px-6 py-4">
-                        <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${vehicleStatusClass(v.status)}`}>
-                          {v.status || "AVAILABLE"}
+                <tbody className="divide-y divide-slate-100">
+                  {filteredVehicles.map((v) => (
+                    <tr key={v.id || v._id} className="transition-colors hover:bg-slate-50/70">
+                      <td className="px-5 py-4 font-semibold text-slate-900">{v.vehicle_number}</td>
+                      <td className="px-5 py-4 text-slate-600">
+                        <span className="capitalize">{v.vehicle_type || "—"}</span>
+                        {v.fuel_type && <span className="ml-1.5 text-xs text-slate-400">· {v.fuel_type}</span>}
+                      </td>
+                      <td className="px-5 py-4 text-slate-600">
+                        {[v.brand, v.model].filter(Boolean).join(" ") || "—"}
+                      </td>
+                      <td className="px-5 py-4 tabular-nums text-slate-600">
+                        {v.capacity != null && String(v.capacity).trim() !== "" ? `${v.capacity} Tons` : "—"}
+                      </td>
+                      <td className="px-5 py-4">{renderComplianceCell(v)}</td>
+                      <td className="px-5 py-4">
+                        <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${vehicleStatusClass(v.status)}`}>
+                          {String(v.status || "AVAILABLE").replaceAll("_", " ")}
                         </span>
+                      </td>
+                      <td className="px-5 py-4 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(v)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                          >
+                            <Pencil size={13} /> Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPendingDelete(v)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
+                          >
+                            <Trash2 size={13} /> Delete
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -134,97 +346,205 @@ export default function Vehicles() {
         </div>
       </div>
 
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 pt-20">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-100 bg-orange-50/30">
-              <h2 className="text-lg font-bold text-neutral-800">Add New Vehicle</h2>
-              <button onClick={() => setIsModalOpen(false)} className="text-neutral-400 hover:text-neutral-700">
-                <X size={20} />
-              </button>
-            </div>
+      {isModalOpen &&
+        createPortal(
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
+            <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
+              <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900">{editingVehicle ? "Edit Vehicle" : "Add New Vehicle"}</h2>
+                  <p className="text-xs text-slate-500">Enter vehicle specifications and compliance expiry dates.</p>
+                </div>
+                <button type="button" onClick={closeModal} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                  <X size={20} />
+                </button>
+              </div>
 
-            <div className="p-6 overflow-y-auto flex-1">
-              <form id="vehicleForm" onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-1">Vehicle Number *</label>
-                  <input type="text" name="vehicle_number" value={form.vehicle_number} onChange={handleChange} placeholder="e.g. MH 12 AB 1234" required className="w-full rounded-xl border border-neutral-300 px-4 py-2.5 text-sm focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-1">Vehicle Type *</label>
-                  <select name="vehicle_type" value={form.vehicle_type} onChange={handleChange} required className="w-full rounded-xl border border-neutral-300 px-4 py-2.5 text-sm focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none bg-white">
-                    <option value="">Select Type</option>
-                    <option value="truck">Truck</option>
-                    <option value="van">Van</option>
-                    <option value="trailer">Trailer</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-1">Brand</label>
-                  <input type="text" name="brand" value={form.brand} onChange={handleChange} placeholder="e.g. Tata" className="w-full rounded-xl border border-neutral-300 px-4 py-2.5 text-sm focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-1">Model</label>
-                  <input type="text" name="model" value={form.model} onChange={handleChange} placeholder="e.g. Signa" className="w-full rounded-xl border border-neutral-300 px-4 py-2.5 text-sm focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-1">Capacity (Tons)</label>
-                  <input type="number" name="capacity" value={form.capacity} onChange={handleChange} placeholder="e.g. 10" className="w-full rounded-xl border border-neutral-300 px-4 py-2.5 text-sm focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-1">Fuel Type</label>
-                  <select name="fuel_type" value={form.fuel_type} onChange={handleChange} className="w-full rounded-xl border border-neutral-300 px-4 py-2.5 text-sm focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none bg-white">
-                    <option value="">Select Fuel</option>
-                    <option value="Diesel">Diesel</option>
-                    <option value="Petrol">Petrol</option>
-                    <option value="CNG">CNG</option>
-                    <option value="EV">EV</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-1">Insurance Expiry</label>
-                  <input type="date" name="insurance_expiry" value={form.insurance_expiry} onChange={handleChange} className="w-full rounded-xl border border-neutral-300 px-4 py-2.5 text-sm focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-1">Fitness Expiry</label>
-                  <input type="date" name="fitness_expiry" value={form.fitness_expiry} onChange={handleChange} className="w-full rounded-xl border border-neutral-300 px-4 py-2.5 text-sm focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-1">Permit Expiry</label>
-                  <input type="date" name="permit_expiry" value={form.permit_expiry} onChange={handleChange} className="w-full rounded-xl border border-neutral-300 px-4 py-2.5 text-sm focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-1">Status</label>
-                  <select name="status" value={form.status} onChange={handleChange} className="w-full rounded-xl border border-neutral-300 px-4 py-2.5 text-sm focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none bg-white">
-                    <option value="AVAILABLE">Available</option>
-                    <option value="ASSIGNED">Assigned</option>
-                    <option value="MAINTENANCE">Maintenance</option>
-                    <option value="INACTIVE">Inactive</option>
-                  </select>
-                </div>
-              </form>
-            </div>
+              <div className="flex-1 overflow-y-auto p-6">
+                <form id="vehicleForm" onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-slate-700">Vehicle Number *</label>
+                    <input
+                      type="text"
+                      name="vehicle_number"
+                      value={form.vehicle_number}
+                      onChange={handleChange}
+                      placeholder="e.g. MH 12 AB 1234"
+                      required
+                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm uppercase outline-none focus:border-orange-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-slate-700">Vehicle Type *</label>
+                    <select
+                      name="vehicle_type"
+                      value={form.vehicle_type}
+                      onChange={handleChange}
+                      required
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-orange-500"
+                    >
+                      <option value="">Select Type</option>
+                      {hasCustomType && <option value={form.vehicle_type}>{form.vehicle_type}</option>}
+                      {vehicleTypeOptions.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-slate-700">Brand</label>
+                    <input
+                      type="text"
+                      name="brand"
+                      value={form.brand}
+                      onChange={handleChange}
+                      placeholder="e.g. Tata"
+                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-orange-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-slate-700">Model</label>
+                    <input
+                      type="text"
+                      name="model"
+                      value={form.model}
+                      onChange={handleChange}
+                      placeholder="e.g. Signa"
+                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-orange-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-slate-700">Capacity (Tons)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.1"
+                      name="capacity"
+                      value={form.capacity}
+                      onChange={handleChange}
+                      placeholder="e.g. 10"
+                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums outline-none focus:border-orange-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-slate-700">Fuel Type</label>
+                    <select
+                      name="fuel_type"
+                      value={form.fuel_type}
+                      onChange={handleChange}
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-orange-500"
+                    >
+                      <option value="">Select Fuel</option>
+                      <option value="Diesel">Diesel</option>
+                      <option value="Petrol">Petrol</option>
+                      <option value="CNG">CNG</option>
+                      <option value="EV">EV</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-slate-700">Insurance Expiry</label>
+                    <input
+                      type="date"
+                      name="insurance_expiry"
+                      value={form.insurance_expiry}
+                      onChange={handleChange}
+                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums outline-none focus:border-orange-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-slate-700">Fitness Expiry</label>
+                    <input
+                      type="date"
+                      name="fitness_expiry"
+                      value={form.fitness_expiry}
+                      onChange={handleChange}
+                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums outline-none focus:border-orange-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-slate-700">Permit Expiry</label>
+                    <input
+                      type="date"
+                      name="permit_expiry"
+                      value={form.permit_expiry}
+                      onChange={handleChange}
+                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums outline-none focus:border-orange-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-slate-700">Status</label>
+                    <select
+                      name="status"
+                      value={form.status}
+                      onChange={handleChange}
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-orange-500"
+                    >
+                      <option value="AVAILABLE">Available</option>
+                      <option value="ASSIGNED">Assigned</option>
+                      <option value="MAINTENANCE">Maintenance</option>
+                      <option value="INACTIVE">Inactive</option>
+                    </select>
+                  </div>
+                </form>
+              </div>
 
-            <div className="px-6 py-4 border-t border-neutral-100 flex justify-end gap-3 bg-neutral-50">
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="px-5 py-2.5 rounded-xl text-sm font-semibold text-neutral-600 hover:bg-neutral-200 transition"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                form="vehicleForm"
-                disabled={saving}
-                className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#ef8b1c] hover:bg-[#f66402] shadow transition disabled:opacity-70"
-              >
-                {saving ? "Saving..." : "Save Vehicle"}
-              </button>
+              <div className="flex justify-end gap-3 border-t border-slate-100 bg-slate-50 px-6 py-4">
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  disabled={saving}
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  form="vehicleForm"
+                  disabled={saving}
+                  className="rounded-xl bg-[#ef8b1c] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#d97706] disabled:opacity-60"
+                >
+                  {saving ? "Saving..." : editingVehicle ? "Update Vehicle" : "Save Vehicle"}
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
+
+      {pendingDelete &&
+        createPortal(
+          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
+            <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center">
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-600">
+                <AlertTriangle size={22} />
+              </span>
+              <h2 className="mt-4 text-lg font-bold text-slate-900">Delete vehicle?</h2>
+              <p className="mt-2 text-sm text-slate-500">
+                Vehicle <strong className="text-slate-700">{pendingDelete.vehicle_number}</strong> will be permanently removed from your fleet.
+              </p>
+              <div className="mt-6 flex justify-center gap-3">
+                <button
+                  type="button"
+                  disabled={deleting}
+                  onClick={() => setPendingDelete(null)}
+                  className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={deleting}
+                  onClick={handleDelete}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                >
+                  <Trash2 size={14} /> {deleting ? "Deleting..." : "Delete Vehicle"}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

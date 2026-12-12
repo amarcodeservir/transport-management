@@ -9,6 +9,7 @@ const vehicleDocumentSchema = new mongoose.Schema(
     issue_date: { type: Date, default: null },
     expiry_date: { type: Date, default: null },
     document_url: { type: String, default: null },
+    status: { type: String, default: "Active" },
   },
   {
     timestamps: { createdAt: "created_at", updatedAt: "updated_at" },

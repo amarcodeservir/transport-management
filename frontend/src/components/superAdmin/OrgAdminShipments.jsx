@@ -12,8 +12,9 @@ import {
   deleteShipment, updateShipmentStatus, getShipmentById
 } from "../../services/api.js/shipmentService";
 import { getAllCustomers } from "../../services/api.js/customerService";
+import { formatLocalDate } from "../../utils/formatters";
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* -------------------------------------------------------------------------- */
 const STATUS_CONFIG = {
   PENDING:          { label: "Pending",          color: "bg-yellow-100 text-yellow-700 border-yellow-300",   dot: "bg-yellow-500"  },
   BOOKED:           { label: "Booked",            color: "bg-orange-100 text-orange-700 border-orange-300",   dot: "bg-orange-500"  },
@@ -36,9 +37,9 @@ const fmtDate = (v) => {
   try { return new Date(v).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }); }
   catch { return v; }
 };
-const today = () => new Date().toISOString().split("T")[0];
+const today = () => formatLocalDate(new Date());
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* -------------------------------------------------------------------------- */
 function StatusBadge({ status }) {
   const cfg = STATUS_CONFIG[status] || { label: status, color: "bg-slate-100 text-slate-600 border-slate-300", dot: "bg-slate-400" };
   return (
@@ -52,24 +53,24 @@ function StatusBadge({ status }) {
 function StatCard({ label, count, icon: Icon, color, active, onClick }) {
   return (
     <button onClick={onClick}
-      className={`flex items-center gap-3 rounded-2xl border px-4 py-3.5 text-left transition-all hover:shadow-md ${
-        active ? "border-[#F7941D] shadow-md shadow-orange-200/50 bg-orange-50" : "border-slate-200 bg-white hover:border-orange-200"
+      className={`flex items-center gap-3 rounded-2xl border px-4 py-3.5 text-left transition-colors ${
+        active ? "border-[#F7941D] bg-orange-50" : "border-slate-200 bg-white hover:border-orange-200"
       }`}>
       <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${color}`}>
         <Icon size={16} />
       </div>
       <div>
-        <p className="text-lg font-bold text-slate-800 leading-tight">{count ?? 0}</p>
+        <p className="text-lg font-bold tabular-nums text-slate-800 leading-tight">{count ?? 0}</p>
         <p className="text-xs text-slate-500 leading-tight">{label}</p>
       </div>
     </button>
   );
 }
 
-/* â”€â”€â”€ FIELD COMPONENT â”€â”€â”€ */
-function Field({ label, required, children }) {
+/* --- FIELD COMPONENT --- */
+function Field({ label, required, className = "", children }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className={`flex flex-col gap-1.5 ${className}`}>
       <label className="text-sm font-medium text-slate-700">
         {label}{required && <span className="text-red-500 ml-0.5">*</span>}
       </label>
@@ -101,9 +102,9 @@ const formatINR = (value) => new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 2,
 }).format(toChargeAmount(value));
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-/* CREATE / EDIT MODAL                         */
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* -------------------------------------------------------------------------- */
+/* CREATE / EDIT MODAL                                                        */
+/* -------------------------------------------------------------------------- */
 const EMPTY_FORM = {
   customer_id: "", booking_date: today(), lr_number: "",
   ref_number: "", shipment_number: "", indent_number: "",
@@ -122,7 +123,7 @@ export function ShipmentModal({ editData, customers = [], onClose, onSaved, cust
   const [form, setForm] = useState(() => {
     if (isEdit) {
       return {
-        customer_id: editData.customer_id || "",
+        customer_id: editData.customer_id?._id || editData.customer_id?.id || editData.customer_id || "",
         booking_date: editData.booking_date?.split("T")[0] || today(),
         lr_number: editData.lr_number || "",
         ref_number: editData.ref_number || "",
@@ -168,6 +169,19 @@ export function ShipmentModal({ editData, customers = [], onClose, onSaved, cust
   const [saving, setSaving] = useState(false);
   const STEPS = customerMode ? ["Basic Info", "Parties"] : ["Basic Info", "Parties", "Charges"];
   const totalSteps = STEPS.length;
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" && !saving) onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onClose, saving]);
 
   const set = (k, v) => setForm(p => ({ ...p, [k]: v }));
   const onChange = e => set(e.target.name, e.target.value);
@@ -245,16 +259,26 @@ export function ShipmentModal({ editData, customers = [], onClose, onSaved, cust
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center   pt-20">
-      <div className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl flex flex-col max-h-[92vh]">
+    <div
+      className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !saving) onClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="shipment-modal-title"
+        className="bg-white rounded-2xl border border-slate-200 w-full max-w-2xl flex flex-col max-h-[90vh]"
+      >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100">
           <div>
-            <h2 className="text-xl font-bold text-slate-800">{isEdit ? "Edit Shipment" : "Create New Shipment"}</h2>
-            <div className="flex items-center gap-2 mt-2">
+            <h2 id="shipment-modal-title" className="text-xl font-bold text-slate-800">{isEdit ? "Edit Shipment" : "Create New Shipment"}</h2>
+            <div className="flex flex-wrap items-center gap-2 mt-2">
               {STEPS.map((s, i) => (
                 <React.Fragment key={s}>
-                  <button onClick={() => setStep(i + 1)}
+                  <button type="button" onClick={() => setStep(i + 1)}
                     className={`inline-flex items-center gap-1 text-xs font-semibold px-3 py-1 rounded-full transition-colors ${step === i + 1 ? "bg-[#F7941D] text-white" : step > i + 1 ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-500"}`}>
                     {step > i + 1 ? <CheckCircle2 size={12} /> : <span>{i + 1}.</span>}{s}
                   </button>
@@ -263,15 +287,15 @@ export function ShipmentModal({ editData, customers = [], onClose, onSaved, cust
               ))}
             </div>
           </div>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-slate-100 text-slate-400"><X size={18} /></button>
+          <button type="button" disabled={saving} onClick={onClose} aria-label="Close shipment modal" className="p-2 rounded-lg hover:bg-slate-100 text-slate-400 disabled:opacity-50"><X size={18} /></button>
         </div>
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-6">
 
-          {/* STEP 1 â€” Basic Info */}
+          {/* STEP 1 - Basic Info */}
           {step === 1 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <Field label="Customer" required>
                 <select name="customer_id" value={form.customer_id} onChange={onChange} disabled={customerMode} className={`${selectCls} ${customerMode ? "bg-slate-100 cursor-not-allowed" : ""}`}>
                   <option value="">Select customer</option>
@@ -344,20 +368,20 @@ export function ShipmentModal({ editData, customers = [], onClose, onSaved, cust
               <Field label="POD URL">
                 <input name="pod_url" value={form.pod_url} placeholder="Upload from POD module after delivery" className={`${inputCls} bg-slate-100`} disabled />
               </Field>
-              <div className="md:col-span-2 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-700">
+              <div className="sm:col-span-2 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-700">
                 {customerMode
-                  ? "Booking Pending status mein save hogi. Organization admin charges verify karke approve aur fleet assign karega."
-                  : "Step flow: shipment save karein, Pending shipment approve karein, phir Operations → Assignments se available vehicle aur driver assign karein."}
+                  ? "Your booking will be saved with Pending status. Your organization administrator will verify charges, approve the shipment, and assign fleet."
+                  : "Workflow: Save shipment, approve Pending orders, then assign an available vehicle and driver from Operations → Assignments."}
               </div>
-              <Field label="Remarks" className="md:col-span-2">
+              <Field label="Remarks" className="sm:col-span-2">
                 <input name="remarks" value={form.remarks} onChange={onChange} placeholder="Optional notes" className={inputCls} />
               </Field>
             </div>
           )}
 
-          {/* STEP 2 â€” Sender & Receiver */}
+          {/* STEP 2 - Sender & Receiver */}
           {step === 2 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="space-y-4">
                 <h3 className="text-sm font-bold text-blue-700 uppercase tracking-widest border-b border-blue-100 pb-2">Sender (Consignor)</h3>
                 <Field label="Name"><input name="sender_name" value={form.sender_name} onChange={onChange} placeholder="Sender full name" className={inputCls} /></Field>
@@ -377,11 +401,11 @@ export function ShipmentModal({ editData, customers = [], onClose, onSaved, cust
             </div>
           )}
 
-          {/* STEP 3 â€” Charges */}
+          {/* STEP 3 - Charges */}
           {!customerMode && step === 3 && (
             <div className="space-y-5">
               <p className="text-sm text-slate-500">Enter the billing details for this shipment. All fields are optional.</p>
-              <div className="grid grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <Field label="Freight Charge (INR)">
                   <input type="number" min="0" step="0.01" name="freight_charge" value={form.freight_charge} onChange={onChange} placeholder="0.00" className={inputCls} />
                 </Field>
@@ -408,7 +432,7 @@ export function ShipmentModal({ editData, customers = [], onClose, onSaved, cust
                 </Field>
                 <Field label="Total Amount (INR)">
                   <input type="number" value={calculatedTotal.toFixed(2)} readOnly className={`${inputCls} bg-slate-100 font-semibold text-slate-700 cursor-not-allowed`} />
-                  <p className="text-xs text-slate-400">Charges se automatically calculate hoga.</p>
+                  <p className="text-xs text-slate-400">Calculated automatically from charges.</p>
                 </Field>
               </div>
               {/* Summary preview */}
@@ -460,9 +484,9 @@ export function ShipmentModal({ editData, customers = [], onClose, onSaved, cust
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-/* DETAIL DRAWER                               */
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* -------------------------------------------------------------------------- */
+/* DETAIL DRAWER                                                              */
+/* -------------------------------------------------------------------------- */
 function ShipmentDrawer({ shipment, onClose, onStatusChange, onDelete, onEdit }) {
   const [newStatus, setNewStatus] = useState(shipment?.status || shipment?.current_status || "");
   const [changingStatus, setChangingStatus] = useState(false);
@@ -477,6 +501,19 @@ function ShipmentDrawer({ shipment, onClose, onStatusChange, onDelete, onEdit })
     }).catch(() => {});
     return () => { active = false; };
   }, [shipment.id]);
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onClose]);
   const status = shipment?.status || shipment?.current_status || "PENDING";
   const nextStatuses = NEXT_STATUS_OPTIONS[status] || [];
 
@@ -500,23 +537,28 @@ function ShipmentDrawer({ shipment, onClose, onStatusChange, onDelete, onEdit })
   return (
     <div className="fixed inset-0 z-50 flex">
       <div className="flex-1 bg-slate-900/40 backdrop-blur-sm" onClick={onClose} />
-      <div className="w-full max-w-xl bg-white h-full overflow-y-auto shadow-2xl flex flex-col">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="shipment-drawer-title"
+        className="w-full max-w-xl bg-white h-full overflow-y-auto border-l border-slate-200 flex flex-col"
+      >
         <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100 sticky top-0 bg-white z-10">
           <div>
-            <h2 className="text-lg font-bold text-slate-800">Shipment Details</h2>
+            <h2 id="shipment-drawer-title" className="text-lg font-bold text-slate-800">Shipment Details</h2>
             <p className="text-sm text-slate-500">{shipment.shipment_number || `#${shipment.id}`}</p>
           </div>
           <div className="flex items-center gap-2">
             <StatusBadge status={status} />
-            <button onClick={() => onEdit(shipment)} title="Edit" className="p-2 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-blue-600"><Edit2 size={16} /></button>
-            <button onClick={onClose} className="p-2 rounded-lg hover:bg-slate-100 text-slate-400"><X size={18} /></button>
+            <button type="button" onClick={() => onEdit(shipment)} title="Edit" aria-label="Edit shipment" className="p-2 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-blue-600"><Edit2 size={16} /></button>
+            <button type="button" onClick={onClose} aria-label="Close shipment details" className="p-2 rounded-lg hover:bg-slate-100 text-slate-400"><X size={18} /></button>
           </div>
         </div>
 
         <div className="flex-1 p-6 space-y-5">
           <div className="bg-slate-50 rounded-2xl p-5">
             <p className="text-xs font-bold text-[#F7941D] uppercase tracking-widest mb-4">Shipment Info</p>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Row label="Shipment #" value={shipment.shipment_number} />
               <Row label="LR Number" value={shipment.lr_number} />
               <Row label="Booking Date" value={fmtDate(shipment.booking_date)} />
@@ -528,7 +570,7 @@ function ShipmentDrawer({ shipment, onClose, onStatusChange, onDelete, onEdit })
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="bg-blue-50 rounded-2xl p-4">
               <p className="text-xs font-bold text-blue-600 uppercase tracking-widest mb-2">Sender</p>
               <p className="text-sm font-semibold text-slate-800">{shipment.sender_name || "N/A"}</p>
@@ -546,7 +588,7 @@ function ShipmentDrawer({ shipment, onClose, onStatusChange, onDelete, onEdit })
           {(shipment.vehicle_id || shipment.driver_id) && (
             <div className="bg-blue-50 border border-blue-100 rounded-2xl p-5">
               <p className="text-xs font-bold text-blue-700 uppercase tracking-widest mb-3">Assignment</p>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Row label="Vehicle" value={shipment.vehicle_number ? `${shipment.vehicle_number} (${shipment.vehicle_type || ""})` : shipment.vehicle_id} />
                 <Row label="Driver" value={shipment.driver_name ? `${shipment.driver_name} - ${shipment.driver_mobile || ""}` : shipment.driver_id} />
                 <Row label="License" value={shipment.driver_license_number} />
@@ -611,14 +653,14 @@ function ShipmentDrawer({ shipment, onClose, onStatusChange, onDelete, onEdit })
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-/* MAIN PAGE                                   */
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* -------------------------------------------------------------------------- */
+/* MAIN PAGE                                                                  */
+/* -------------------------------------------------------------------------- */
 export default function OrgAdminShipments({ filterStatus }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [shipments, setShipments] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(() => searchParams.get("search") || "");
   const [statusFilter, setStatusFilter] = useState(filterStatus || "ALL");
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
   const [selectedShipment, setSelectedShipment] = useState(null);
@@ -628,7 +670,7 @@ export default function OrgAdminShipments({ filterStatus }) {
   const [stats, setStats] = useState({});
 
   useEffect(() => {
-    getAllCustomers().then(r => setCustomers(r?.data || r || [])).catch(() => {});
+    getAllCustomers({ limit: 200 }).then(r => setCustomers(r?.data || r || [])).catch(() => {});
   }, []);
 
   const fetchShipments = useCallback(async (page = 1) => {
@@ -712,7 +754,7 @@ export default function OrgAdminShipments({ filterStatus }) {
       });
       setShowModal(true);
     } catch (error) {
-      toast.error(error?.response?.data?.message || "Shipment charges load nahi hue");
+      toast.error(error?.response?.data?.message || "Failed to load shipment charges.");
     }
   };
 
@@ -748,14 +790,14 @@ export default function OrgAdminShipments({ filterStatus }) {
             <RefreshCw size={14} /> Refresh
           </button>
           <button onClick={() => { setEditShipment(null); setShowModal(true); }}
-            className="flex items-center gap-2 px-5 py-2.5 bg-[#F7941D] text-white rounded-xl text-sm font-bold hover:bg-[#e08619] transition-colors shadow-md shadow-orange-300/30">
+            className="flex items-center gap-2 px-5 py-2.5 bg-[#F7941D] text-white rounded-xl text-sm font-bold hover:bg-[#e08619] transition-colors">
             <Plus size={16} /> Create Shipment
           </button>
         </div>
       </div>
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {statCards.map(sc => (
           <StatCard key={sc.key} label={sc.label} count={stats[sc.key] ?? 0}
             icon={sc.icon} color={sc.color} active={statusFilter === sc.key}
@@ -784,7 +826,7 @@ export default function OrgAdminShipments({ filterStatus }) {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
         {loading ? (
           <div className="flex justify-center items-center py-20">
             <div className="w-9 h-9 border-4 border-slate-200 border-t-[#F7941D] rounded-full animate-spin" />
@@ -824,9 +866,9 @@ export default function OrgAdminShipments({ filterStatus }) {
                         </td>
                         <td className="py-4 px-5">
                           <div className="flex items-center gap-1.5 text-sm text-slate-700">
-                            <span className="max-w-24 truncate">{s.origin || "N/A"}</span>
+                            <span title={s.origin || "N/A"} className="max-w-44 truncate">{s.origin || "N/A"}</span>
                             <ArrowRight size={12} className="text-slate-400 flex-shrink-0" />
-                            <span className="max-w-24 truncate">{s.destination || "N/A"}</span>
+                            <span title={s.destination || "N/A"} className="max-w-44 truncate">{s.destination || "N/A"}</span>
                           </div>
                         </td>
                         <td className="py-4 px-5">

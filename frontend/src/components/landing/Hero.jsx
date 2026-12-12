@@ -1,5 +1,5 @@
-import React from "react";
-import { useEffect, useState } from "react";
+/* eslint-disable react/prop-types */
+import { Link } from "react-router-dom";
 import {
   Video,
   BadgeCheck,
@@ -11,6 +11,7 @@ import {
   Ship,
   MapPin,
   Bell,
+  ArrowRight,
 } from "lucide-react";
 
 const TRUST_BADGES = [
@@ -32,6 +33,7 @@ function TransportGraphic() {
       {/* base shadow platform */}
       <svg
         viewBox="0 0 400 400"
+        aria-hidden="true"
         className="lh-float-slow absolute inset-0 h-full w-full overflow-visible"
       >
         <polygon
@@ -59,7 +61,7 @@ function TransportGraphic() {
         </defs>
 
         {/* dashed connector lines */}
-        <g stroke="#F7941D" strokeWidth="1.6" strokeDasharray="4 5" opacity="0.5">
+        <g stroke="#F7941D" strokeWidth="1.6" strokeDasharray="4 5" opacity="0.55">
           <path d="M150,130 L70,95" fill="none" />
           <path d="M255,140 L330,105" fill="none" />
           <path d="M255,225 L330,255" fill="none" />
@@ -67,26 +69,21 @@ function TransportGraphic() {
 
         {/* isometric package/cube */}
         <g className="lh-box">
-          {/* top face */}
           <polygon points="200,90 280,130 200,170 120,130" fill="url(#cubeTop)" />
-          {/* left face */}
           <polygon points="120,130 200,170 200,265 120,225" fill="url(#cubeLeft)" />
-          {/* right face */}
           <polygon points="280,130 200,170 200,265 280,225" fill="url(#cubeRight)" />
 
-          {/* tape lines on top */}
           <line x1="160" y1="112" x2="240" y2="150" stroke="#F7941D" strokeWidth="2" opacity="0.7" />
           <line x1="200" y1="93" x2="200" y2="168" stroke="#FCEBD1" strokeWidth="1.5" opacity="0.6" />
 
-          {/* seal / badge dot on top */}
           <circle cx="200" cy="103" r="9" fill="#FFFFFF" opacity="0.9" />
           <circle cx="200" cy="103" r="9" fill="none" stroke="#F7941D" strokeWidth="2" />
         </g>
       </svg>
 
-      {/* Card 1 — shipment notification (top-left) */}
+      {/* Card 1 — shipment notification */}
       <div
-        className="lh-card-float absolute left-0 top-[14%] flex items-center gap-2.5 rounded-xl bg-white px-3.5 py-2.5 shadow-[0_10px_30px_-8px_rgba(27,42,91,0.25)] ring-1 ring-black/5"
+        className="lh-card-float ui-popover absolute left-0 top-[14%] flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5"
         style={{ animationDelay: "0.2s" }}
       >
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F7941D]/15 text-[#F7941D]">
@@ -96,13 +93,13 @@ function TransportGraphic() {
           <p className="text-[11.5px] font-bold leading-tight text-slate-800">
             Order Shipped
           </p>
-          <p className="text-[10px] leading-tight text-slate-400">AWB #48213</p>
+          <p className="font-mono text-[10px] leading-tight text-slate-500">AWB #48213</p>
         </div>
       </div>
 
-      {/* Card 2 — analytics (top-right) */}
+      {/* Card 2 — analytics */}
       <div
-        className="lh-card-float absolute right-0 top-[22%] flex items-center gap-2.5 rounded-xl bg-white px-3.5 py-2.5 shadow-[0_10px_30px_-8px_rgba(27,42,91,0.25)] ring-1 ring-black/5"
+        className="lh-card-float ui-popover absolute right-0 top-[22%] flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5"
         style={{ animationDelay: "0.9s" }}
       >
         <div className="flex items-end gap-[3px]">
@@ -114,13 +111,13 @@ function TransportGraphic() {
           <p className="text-[11.5px] font-bold leading-tight text-slate-800">
             Live Dashboard
           </p>
-          <p className="text-[10px] leading-tight text-slate-400">All branches</p>
+          <p className="text-[10px] leading-tight text-slate-500">All branches</p>
         </div>
       </div>
 
-      {/* Card 3 — tracking phone (bottom-right) */}
+      {/* Card 3 — tracking */}
       <div
-        className="lh-card-float absolute bottom-[8%] right-[6%] flex items-center gap-2.5 rounded-2xl bg-[#1B2A5B] p-2.5 shadow-[0_14px_34px_-8px_rgba(27,42,91,0.4)] ring-1 ring-white/10"
+        className="lh-card-float ui-popover absolute bottom-[8%] right-[6%] flex items-center gap-2.5 rounded-2xl border border-[#1B2A5B] bg-[#1B2A5B] p-2.5"
         style={{ animationDelay: "1.5s" }}
       >
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F7941D]/20 text-[#F7941D]">
@@ -137,50 +134,47 @@ function TransportGraphic() {
   );
 }
 
-export default function Hero() {
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    const t = setTimeout(() => setLoaded(true), 60);
-    return () => clearTimeout(t);
-  }, []);
-
+export default function Hero({ onOpenDemo }) {
   return (
     <>
       <style>{`
         @keyframes lh-rise {
-          from { opacity: 0; transform: translateY(24px); }
+          from { opacity: 0; transform: translateY(20px); }
           to   { opacity: 1; transform: translateY(0); }
         }
         @keyframes lh-glow {
-          0%, 100% { opacity: 0.55; }
+          0%, 100% { opacity: 0.6; }
           50%      { opacity: 1; }
         }
         @keyframes lh-blob-a {
           0%, 100% { transform: translate(0, 0) scale(1); }
-          50%      { transform: translate(30px, -20px) scale(1.15); }
+          50%      { transform: translate(24px, -16px) scale(1.1); }
         }
         @keyframes lh-blob-b {
           0%, 100% { transform: translate(0, 0) scale(1); }
-          50%      { transform: translate(-25px, 25px) scale(1.1); }
+          50%      { transform: translate(-20px, 20px) scale(1.08); }
         }
         @keyframes lh-drift {
           0%   { transform: translateY(0) translateX(0); opacity: 0; }
-          10%  { opacity: 0.7; }
-          90%  { opacity: 0.4; }
+          10%  { opacity: 0.65; }
+          90%  { opacity: 0.35; }
           100% { transform: translateY(-140px) translateX(20px); opacity: 0; }
         }
         @keyframes lh-truck-move {
-          0%   { left: -8%; opacity: 0; }
+          0%   { left: -6%; opacity: 0; }
           8%   { opacity: 1; }
           92%  { opacity: 1; }
           100% { left: 96%; opacity: 0; }
         }
-    
-       
-        @keyframes lh-node-pulse {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(247,148,29,0.45); }
-          50%      { box-shadow: 0 0 0 7px rgba(247,148,29,0); }
+        @keyframes lh-rail-dash {
+          to { stroke-dashoffset: -24; }
+        }
+        @keyframes lh-dash {
+          to { stroke-dashoffset: -28; }
+        }
+        @keyframes lh-box-bob {
+          0%, 100% { transform: translateY(0); }
+          50%      { transform: translateY(-6px); }
         }
         @keyframes lh-node-bob {
           0%, 100% { transform: translateY(0); }
@@ -194,21 +188,19 @@ export default function Hero() {
         }
         @keyframes lh-card-bob {
           0%, 100% { transform: translateY(0); }
-          50%      { transform: translateY(-9px); }
+          50%      { transform: translateY(-8px); }
         }
         @keyframes lh-float-slow {
           0%, 100% { transform: translateY(0); }
-          50%      { transform: translateY(6px); }
+          50%      { transform: translateY(5px); }
         }
         .lh-rail-dash { stroke-dasharray: 5 7; animation: lh-rail-dash 0.9s linear infinite; }
-        .lh-node { animation: lh-node-pulse 2.8s ease-in-out infinite, lh-node-bob 4s ease-in-out infinite; }
-        .lh-node:nth-child(2) { animation-delay: 0.6s, 0.6s; }
-        .lh-node:nth-child(3) { animation-delay: 1.2s, 1.2s; }
+        .lh-node { animation: lh-node-bob 4s ease-in-out infinite; }
         .lh-spark {
-          offset-path: path("M1,1 L1,420");
+          offset-path: path("M12,24 L12,456");
           animation: lh-spark 4.5s linear infinite;
         }
-        .lh-item { opacity: 0; animation: lh-rise 0.75s cubic-bezier(0.16,1,0.3,1) forwards; }
+        .lh-item { opacity: 0; animation: lh-rise 0.7s cubic-bezier(0.16,1,0.3,1) forwards; }
         .lh-bar-glow { animation: lh-glow 3.5s ease-in-out infinite; }
         .lh-blob-a { animation: lh-blob-a 9s ease-in-out infinite; }
         .lh-blob-b { animation: lh-blob-b 11s ease-in-out infinite; }
@@ -227,19 +219,19 @@ export default function Hero() {
         }
       `}</style>
 
-      <section className="relative isolate flex pt-10 min-h-[460px] w-full items-center overflow-hidden bg-white sm:min-h-[500px] lg:min-h-[560px]">
-        {/* Top accent bar */}
-        <div className="lh-bar-glow absolute inset-x-0 top-0 z-20 h-[3px] bg-gradient-to-r from-[#F7941D] via-amber-400 to-[#F7941D]" />
+      <section className="relative isolate flex min-h-[500px] w-full items-center overflow-hidden bg-white pt-28 pb-14 sm:min-h-[540px] lg:min-h-[600px]">
+        {/* Top accent bar positioned directly below 76px fixed header */}
+        <div className="lh-bar-glow absolute inset-x-0 top-[76px] z-20 h-[3px] bg-gradient-to-r from-[#F7941D] via-amber-400 to-[#F7941D]" />
 
         {/* Ambient glow graphics — soft on white */}
         <div className="pointer-events-none absolute inset-0 -z-20 overflow-hidden">
-          <div className="lh-blob-a absolute -left-24 top-0 h-80 w-80 rounded-full bg-[#F7941D]/12 blur-[100px]" />
+          <div className="lh-blob-a absolute -left-24 top-0 h-80 w-80 rounded-full bg-[#F7941D]/10 blur-[100px]" />
           <div className="lh-blob-b absolute bottom-0 right-0 h-96 w-96 rounded-full bg-[#1B2A5B]/8 blur-[110px]" />
         </div>
 
         {/* Fine grid texture */}
         <div
-          className="pointer-events-none absolute inset-0 -z-10 opacity-[0.05]"
+          className="pointer-events-none absolute inset-0 -z-10 opacity-[0.04]"
           style={{
             backgroundImage:
               "linear-gradient(to right, #1B2A5B 1px, transparent 1px), linear-gradient(to bottom, #1B2A5B 1px, transparent 1px)",
@@ -248,7 +240,7 @@ export default function Hero() {
         />
 
         {/* Drifting particles */}
-        <div className="pointer-events-none absolute inset-0 -z-10 hidden sm:block">
+        <div className="pointer-events-none absolute inset-0 -z-10 hidden sm:block" aria-hidden="true">
           {[
             { left: "10%", delay: "0s", dur: "7s", size: 3 },
             { left: "24%", delay: "1.4s", dur: "9s", size: 2 },
@@ -270,92 +262,110 @@ export default function Hero() {
           ))}
         </div>
 
-        {/* Floating package icons — small transport-themed accents */}
-        <div className="pointer-events-none absolute inset-0 -z-10 hidden lg:block">
+        {/* Floating package icons */}
+        <div className="pointer-events-none absolute inset-0 -z-10 hidden lg:block" aria-hidden="true">
           <Package
-            className="lh-box absolute left-[6%] top-[22%] h-5 w-5 text-[#F7941D]/40"
+            className="lh-box absolute left-[6%] top-[24%] h-5 w-5 text-[#F7941D]/35"
             style={{ animationDelay: "0.3s" }}
           />
           <Package
-            className="lh-box absolute left-[16%] top-[62%] h-4 w-4 text-[#1B2A5B]/25"
+            className="lh-box absolute left-[16%] top-[64%] h-4 w-4 text-[#1B2A5B]/25"
             style={{ animationDelay: "1.5s" }}
           />
         </div>
 
-        {/* Left-side transport route graphic — decorative */}
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-0 hidden w-24 lg:block">
+        {/* Left-side transport route graphic — aligned to x=12 centerline */}
+        <div className="pointer-events-none absolute bottom-4 left-2 top-[76px] z-0 hidden w-6 lg:block" aria-hidden="true">
           <svg className="absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 24 480" preserveAspectRatio="none">
-            
+            <line
+              x1="12"
+              y1="24"
+              x2="12"
+              y2="456"
+              stroke="#F7941D"
+              strokeOpacity="0.28"
+              strokeWidth="1.5"
+              className="lh-rail-dash"
+            />
             <circle className="lh-spark" r="3" fill="#F7941D" opacity="0.9" />
           </svg>
 
-          <div className="lh-node absolute left-[4px] top-[8%] flex h-6 w-6 items-center justify-center rounded-full bg-[#F7941D]/10 ring-1 ring-[#F7941D]/40">
-            <Ship className="h-3.5 w-3.5 text-[#F7941D]" strokeWidth={2.2} />
+          <div className="absolute left-1/2 top-[16%] -translate-x-1/2 -translate-y-1/2">
+            <div className="lh-node flex h-6 w-6 items-center justify-center rounded-full border border-[#F7941D]/40 bg-white">
+              <Ship className="h-3.5 w-3.5 text-[#F7941D]" strokeWidth={2.2} />
+            </div>
           </div>
-          <div className="lh-node absolute left-[4px] top-[46%] flex h-6 w-6 items-center justify-center rounded-full bg-[#F7941D]/10 ring-1 ring-[#F7941D]/40">
-            <Truck className="h-3.5 w-3.5 text-[#F7941D]" strokeWidth={2.2} />
+          <div className="absolute left-1/2 top-[50%] -translate-x-1/2 -translate-y-1/2">
+            <div className="lh-node flex h-6 w-6 items-center justify-center rounded-full border border-[#F7941D]/40 bg-white" style={{ animationDelay: "0.6s" }}>
+              <Truck className="h-3.5 w-3.5 text-[#F7941D]" strokeWidth={2.2} />
+            </div>
           </div>
-          <div className="lh-node absolute left-[4px] top-[84%] flex h-6 w-6 items-center justify-center rounded-full bg-[#F7941D]/10 ring-1 ring-[#F7941D]/40">
-            <Plane className="h-3.5 w-3.5 rotate-90 text-[#F7941D]" strokeWidth={2.2} />
+          <div className="absolute left-1/2 top-[84%] -translate-x-1/2 -translate-y-1/2">
+            <div className="lh-node flex h-6 w-6 items-center justify-center rounded-full border border-[#F7941D]/40 bg-white" style={{ animationDelay: "1.2s" }}>
+              <Plane className="h-3.5 w-3.5 rotate-90 text-[#F7941D]" strokeWidth={2.2} />
+            </div>
           </div>
         </div>
 
-        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center gap-10 px-5 py-14 sm:px-8 sm:py-16 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:py-20">
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center gap-10 px-5 py-6 sm:px-8 sm:py-10 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
           <div className="max-w-3xl">
             <div
-              className="lh-item mb-5 inline-flex items-center gap-2.5 rounded-full border border-[#1B2A5B]/15 bg-[#1B2A5B]/[0.04] px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#B4680F]"
+              className="lh-item mb-5 inline-flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#B4680F]"
               style={{ animationDelay: "0s" }}
             >
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F7941D] opacity-75" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#F7941D]" />
-              </span>
-              Trusted by 100+ logistics companies since 2007
+              <span className="h-1.5 w-1.5 rounded-full bg-[#F7941D]" />
+              Trusted by 100+ logistics companies since 2008
               <span className="h-1.5 w-1.5 rounded-full bg-[#F7941D]" />
             </div>
 
-            <h1 className="font-serif text-[1.5rem] font-bold leading-[1.22] tracking-tight text-[#101935] sm:text-[1.85rem] lg:text-[2.35rem]">
+            <h1 className="font-sans text-[1.85rem] font-extrabold leading-[1.15] tracking-tight text-[#1B2A5B] sm:text-[2.35rem] lg:text-[2.85rem]">
               <span className="lh-item block" style={{ animationDelay: "0.05s" }}>
                 Replace Spreadsheets
               </span>
-              <span className="lh-item block" style={{ animationDelay: "0.16s" }}>
-                with a Complete
+              <span className="lh-item block" style={{ animationDelay: "0.14s" }}>
+                with a Complete{" "}
+                <span className="text-[#F7941D]">Logistics</span>
               </span>
-              <span className="lh-item block text-[#F7941D]" style={{ animationDelay: "0.27s" }}>
-                Logistics Management
-              </span>
-              <span className="lh-item block" style={{ animationDelay: "0.38s" }}>
-                <span className="text-[#F7941D]">Software</span> — Built for
-              </span>
-              <span className="lh-item block" style={{ animationDelay: "0.49s" }}>
-                India
+              <span className="lh-item block" style={{ animationDelay: "0.23s" }}>
+                <span className="text-[#F7941D]">Management Software</span> — Built for India
               </span>
             </h1>
 
             <div
               className="lh-item mt-4 h-[3px] w-14 rounded-full bg-[#F7941D]"
-              style={{ animationDelay: "0.55s" }}
+              style={{ animationDelay: "0.35s" }}
             />
 
             <p
-              className="lh-item mt-4 max-w-xl text-[13px] leading-relaxed text-slate-600 sm:text-[14px]"
-              style={{ animationDelay: "0.62s" }}
+              className="lh-item mt-4 max-w-xl text-[14.5px] leading-relaxed text-slate-600 sm:text-[15.5px]"
+              style={{ animationDelay: "0.42s" }}
             >
               Stop managing pickups on WhatsApp, billing on Excel, and E-Way
-              Bills separately. One platform connects your entire operation —
+              Bills separately. Difmo Logistics connects your entire operation —
               across every branch, every shipment, every rupee.
             </p>
 
-            <div className="lh-item mt-7" style={{ animationDelay: "0.74s" }}>
-              <button className="group inline-flex items-center gap-2.5 rounded-xl border-2 border-[#1B2A5B] px-6 py-3 text-[14px] font-bold text-[#1B2A5B] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#F7941D] hover:bg-[#F7941D]/10 hover:text-[#B4680F] hover:shadow-[0_8px_24px_-8px_rgba(247,148,29,0.4)] active:translate-y-0 sm:text-[15px]">
-                <Video className="h-[18px] w-[18px] transition-transform duration-300 group-hover:scale-110" />
+            <div className="lh-item mt-7 flex flex-wrap items-center gap-3" style={{ animationDelay: "0.54s" }}>
+              <button
+                type="button"
+                onClick={onOpenDemo}
+                className="group inline-flex items-center gap-2.5 rounded-xl bg-[#1B2A5B] px-6 py-3 text-[14.5px] font-semibold text-white transition-colors hover:bg-[#0E60A8]"
+              >
+                <Video className="h-[18px] w-[18px]" />
                 Request Free Demo
               </button>
+              <Link
+                to="/login"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-[14.5px] font-semibold text-[#1B2A5B] transition-colors hover:border-[#0E60A8] hover:bg-slate-50 hover:text-[#0E60A8]"
+              >
+                Sign In to Portal
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
 
             <div
-              className="lh-item mt-8 flex flex-wrap items-center gap-x-8 gap-y-3"
-              style={{ animationDelay: "0.86s" }}
+              className="lh-item mt-8 flex flex-wrap items-center gap-x-7 gap-y-3"
+              style={{ animationDelay: "0.66s" }}
             >
               {TRUST_BADGES.map(({ icon: Icon, label }) => (
                 <div
@@ -372,14 +382,14 @@ export default function Hero() {
           {/* Right-side isometric transport graphic */}
           <div
             className="lh-item hidden shrink-0 lg:block"
-            style={{ animationDelay: "0.4s" }}
+            style={{ animationDelay: "0.35s" }}
           >
             <TransportGraphic />
           </div>
         </div>
 
-        {/* Animated truck-on-route graphic — signature transport motif, bottom-left */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-6 z-10 hidden sm:block">
+        {/* Animated truck-on-route graphic */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 hidden sm:block" aria-hidden="true">
           <div className="relative mx-auto h-8 w-full max-w-md sm:max-w-lg lg:ml-8 lg:mr-auto">
             <svg className="absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 400 20">
               <line
@@ -391,11 +401,11 @@ export default function Hero() {
                 strokeWidth="2"
                 strokeLinecap="round"
                 className="lh-dash-line"
-                opacity="0.4"
+                opacity="0.45"
               />
             </svg>
             <div className="lh-truck absolute top-1/2 -translate-y-1/2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F7941D] shadow-[0_0_16px_rgba(247,148,29,0.45)]">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#F7941D]">
                 <Truck className="h-4 w-4 text-white" strokeWidth={2.5} />
               </div>
             </div>

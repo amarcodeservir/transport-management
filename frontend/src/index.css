@@ -1,21 +1,182 @@
 @import "tailwindcss";
 
-/* Global Shadow Removal across the entire application */
-*,
-::before,
-::after {
-  --tw-shadow: 0 0 #0000 !important;
-  --tw-shadow-colored: 0 0 #0000 !important;
-  box-shadow: none !important;
+:root {
+  --surface-canvas: #F8FAFC;
+  --surface-card: #FFFFFF;
+  --border-hairline: #E2E8F0;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --brand-primary: #F7941D;
+  --brand-secondary: #1B2A5B;
+  --brand-accent: #0E60A8;
+  --shadow-popover: 0 10px 26px -8px rgba(15, 23, 42, 0.14), 0 2px 6px -1px rgba(15, 23, 42, 0.06);
+  --shadow-modal: 0 20px 44px -12px rgba(15, 23, 42, 0.18), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
 }
 
-.shadow,
-.shadow-xs,
-.shadow-sm,
-.shadow-md,
-.shadow-lg,
-.shadow-xl,
-.shadow-2xl,
-.shadow-inner {
-  box-shadow: none !important;
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--surface-canvas);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Flat-first design system: crisp 1px hairline borders on cards & standard surfaces */
+.ui-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  box-shadow: none;
+}
+
+/* Keep regular Tailwind shadow utilities flat on standard cards/containers */
+:is(.shadow, .shadow-xs, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl, .shadow-inner):not(.ui-popover):not(.ui-modal):not(.dropdown-animate):not([role="dialog"]):not([popover]):not(dialog) {
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  box-shadow: none;
+}
+
+/* Subtle micro-elevation reserved strictly for floating popovers and modal dialogs */
+.ui-popover,
+[popover],
+.dropdown-animate {
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-popover);
+}
+
+.ui-modal,
+dialog:modal,
+[role="dialog"] {
+  box-shadow: var(--shadow-modal);
+}
+
+/* Accessible focus rings */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 2px;
+}
+
+/* Native modal dialog scroll containment per Modern Web Guidance */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+/* Page entry animation */
+@keyframes page-enter-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter {
+    animation: page-enter-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+/* Numeric alignment helper */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Responsive accessible table wrapper with sticky headers */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(560px, 78vh);
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.75rem;
+  background-color: var(--surface-card);
+  container-type: inline-size;
+}
+
+.table-wrapper table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table-wrapper thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background-color: #F8FAFC;
+}
+
+.table-wrapper thead th {
+  border-bottom: 1px solid var(--border-hairline);
+  background-color: #F8FAFC;
+}
+
+.table-wrapper thead th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 3;
+}
+
+.table-wrapper tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background-color: var(--surface-card);
+}
+
+.table-wrapper tbody td,
+.table-wrapper tbody th {
+  border-bottom: 1px solid #F1F5F9;
+}
+
+.table-wrapper tbody tr:last-child td,
+.table-wrapper tbody tr:last-child th {
+  border-bottom: none;
+}
+
+@container (width < 600px) {
+  .table-wrapper--stack table,
+  .table-wrapper--stack thead,
+  .table-wrapper--stack tbody,
+  .table-wrapper--stack tr,
+  .table-wrapper--stack th,
+  .table-wrapper--stack td {
+    display: block;
+  }
+
+  .table-wrapper--stack thead {
+    display: none;
+  }
+
+  .table-wrapper--stack tr {
+    margin-block-end: 0.75rem;
+    border: 1px solid var(--border-hairline);
+    border-radius: 0.75rem;
+    overflow: hidden;
+  }
+
+  .table-wrapper--stack tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background-color: #F8FAFC;
+  }
 }

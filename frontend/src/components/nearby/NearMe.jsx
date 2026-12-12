@@ -23,6 +23,7 @@ const providerSearchText = (provider) => normalize([
 ].join(" "));
 
 const formatPhoneLink = (phone) => String(phone || "").replace(/[^\d+]/g, "");
+const formatCoordsLabel = (lat, lng) => `Current Location (${Number(lat).toFixed(4)}, ${Number(lng).toFixed(4)})`;
 
 function ProviderCard({ provider, selected, routeMetrics, onSelect, onHover, onDetails, onBook }) {
   const logoUrl = resolveBrandingAssetUrl(provider.logo);
@@ -38,13 +39,49 @@ function ProviderCard({ provider, selected, routeMetrics, onSelect, onHover, onD
 }
 
 function DetailsDrawer({ provider, metrics, onClose, onBook, userLocation }) {
-  const directions = userLocation ? `https://www.google.com/maps/dir/?api=1&origin=${userLocation.lat},${userLocation.lng}&destination=${provider.latitude},${provider.longitude}&travelmode=driving` : "#";
-  return <div className="near-drawer-backdrop" onClick={onClose}><aside className="near-drawer" onClick={(event) => event.stopPropagation()}>
-    <div className="flex items-start justify-between border-b border-slate-100 p-5"><div><p className="text-xs font-bold uppercase tracking-widest text-orange-500">Transport details</p><h2 className="mt-1 text-2xl font-bold text-slate-900">{provider.companyName}</h2><p className="mt-1 text-sm text-slate-500">{provider.ownerName ? `Owner: ${provider.ownerName}` : "Registered transport provider"}</p></div><button onClick={onClose} className="rounded-xl p-2 hover:bg-slate-100"><X /></button></div>
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onClose]);
+
+  const phoneLink = formatPhoneLink(provider.phone);
+  const hasPhone = /\d/.test(phoneLink);
+  const whatsappLink = formatPhoneLink(provider.whatsapp).replace(/^\+/, "");
+  const hasWhatsapp = /\d/.test(whatsappLink);
+  const hasCoords = Number.isFinite(Number(provider.latitude)) && Number.isFinite(Number(provider.longitude));
+  const directions = userLocation && hasCoords
+    ? `https://www.google.com/maps/dir/?api=1&origin=${userLocation.lat},${userLocation.lng}&destination=${provider.latitude},${provider.longitude}&travelmode=driving`
+    : null;
+  return <div className="near-drawer-backdrop" onClick={onClose}><aside role="dialog" aria-modal="true" aria-labelledby="near-details-title" className="near-drawer" onClick={(event) => event.stopPropagation()}>
+    <div className="flex items-start justify-between border-b border-slate-100 p-5"><div><p className="text-xs font-bold uppercase tracking-widest text-orange-500">Transport details</p><h2 id="near-details-title" className="mt-1 text-2xl font-bold text-slate-900">{provider.companyName}</h2><p className="mt-1 text-sm text-slate-500">{provider.ownerName ? `Owner: ${provider.ownerName}` : "Registered transport provider"}</p></div><button type="button" onClick={onClose} aria-label="Close transport details" className="rounded-xl p-2 hover:bg-slate-100"><X /></button></div>
     <div className="space-y-5 overflow-y-auto p-5">
       <div className="near-detail-grid"><div><span>Rating</span><strong>{provider.rating ?? "Not rated"}</strong></div><div><span>Distance</span><strong>{metrics?.distanceText || `${provider.distanceKm} km nearby`}</strong></div><div><span>Travel time</span><strong>{metrics?.durationText || "Select route"}</strong></div><div><span>Available fleet</span><strong>{provider.availableVehicles} of {provider.vehicleCount}</strong></div></div>
       {[['Complete address', provider.address], ['Vehicle fleet', provider.vehicleTypes.join(', ')], ['Vehicle capacity', provider.capacities.join(', ')], ['Service locations', provider.serviceAreas.join(', ')], ['Services', provider.serviceTypes.join(', ')], ['Opening hours', provider.openingHours], ['Phone', provider.phone]].map(([label,value]) => value && <div key={label}><p className="near-label">{label}</p><p className="mt-1 text-sm font-medium text-slate-800">{value}</p></div>)}
-      <div className="grid grid-cols-2 gap-2"><a href={`tel:${formatPhoneLink(provider.phone)}`} className="near-btn-secondary text-center"><Phone size={16} />Call</a><a href={`https://wa.me/${formatPhoneLink(provider.whatsapp)}`} target="_blank" rel="noreferrer" className="near-btn-secondary text-center"><MessageCircle size={16} />WhatsApp</a><a href={directions} target="_blank" rel="noreferrer" className="near-btn-secondary col-span-2 text-center"><Navigation size={16} />Get Directions</a></div>
+      <div className="grid grid-cols-2 gap-2">
+        {hasPhone ? (
+          <a href={`tel:${phoneLink}`} className="near-btn-secondary text-center"><Phone size={16} />Call</a>
+        ) : (
+          <button type="button" disabled title="Phone number unavailable" className="near-btn-secondary text-center opacity-45 cursor-not-allowed"><Phone size={16} />Call</button>
+        )}
+        {hasWhatsapp ? (
+          <a href={`https://wa.me/${whatsappLink}`} target="_blank" rel="noreferrer" className="near-btn-secondary text-center"><MessageCircle size={16} />WhatsApp</a>
+        ) : (
+          <button type="button" disabled title="WhatsApp number unavailable" className="near-btn-secondary text-center opacity-45 cursor-not-allowed"><MessageCircle size={16} />WhatsApp</button>
+        )}
+        {directions ? (
+          <a href={directions} target="_blank" rel="noreferrer" className="near-btn-secondary col-span-2 text-center"><Navigation size={16} />Get Directions</a>
+        ) : (
+          <button type="button" disabled title="Enable location access for directions" className="near-btn-secondary col-span-2 text-center opacity-45 cursor-not-allowed"><Navigation size={16} />Get Directions</button>
+        )}
+      </div>
     </div>
     <div className="border-t border-slate-100 p-5"><button disabled={!provider.available} onClick={() => onBook(provider)} className="near-btn-primary w-full py-3">Book This Transport</button></div>
   </aside></div>;
@@ -55,9 +92,11 @@ export default function NearMe() {
   const [locationStatus, setLocationStatus] = useState("finding");
   const [locationMessage, setLocationMessage] = useState("Allow location access to find transport services near you.");
   const [manualSearch, setManualSearch] = useState("");
+  const [pickupLocationLabel, setPickupLocationLabel] = useState("");
   const autocompleteRef = useRef(null);
   const mapsContextRef = useRef(null);
   const autocompleteInstanceRef = useRef(null);
+  const locationRef = useRef(null);
   const [radius, setRadius] = useState(25);
   const [providers, setProviders] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -77,17 +116,56 @@ export default function NearMe() {
   const [mapError, setMapError] = useState("");
   const [recenterSignal, setRecenterSignal] = useState(0);
 
+  useEffect(() => {
+    locationRef.current = location;
+  }, [location]);
+
+  const resolveAddressForCoords = useCallback((coords, googleInstance) => {
+    const geocoderCtor = googleInstance?.maps?.Geocoder;
+    if (!geocoderCtor || !coords) return;
+    try {
+      const geocoder = new geocoderCtor();
+      geocoder.geocode({ location: coords }, (results, status) => {
+        if (status === "OK" && results?.[0]?.formatted_address) {
+          const resolved = results[0].formatted_address;
+          setPickupLocationLabel(resolved);
+          try {
+            sessionStorage.setItem(locationCacheKey, JSON.stringify({ ...coords, label: resolved }));
+          } catch {
+            // ignore storage errors
+          }
+        }
+      });
+    } catch {
+      // keep coordinate fallback
+    }
+  }, []);
+
   const requestLocation = useCallback(() => {
     if (!navigator.geolocation) { setLocationStatus("manual"); setLocationMessage("Location access is unavailable. Search your location manually."); return; }
     setLocationStatus("finding"); setLocationMessage("Finding your location...");
     navigator.geolocation.getCurrentPosition(({ coords }) => {
       const next = { lat: coords.latitude, lng: coords.longitude };
-      sessionStorage.setItem(locationCacheKey, JSON.stringify(next)); setLocation(next); setLocationStatus("ready"); setLocationMessage("");
+      const fallbackLabel = formatCoordsLabel(next.lat, next.lng);
+      sessionStorage.setItem(locationCacheKey, JSON.stringify({ ...next, label: fallbackLabel }));
+      setLocation(next);
+      setPickupLocationLabel(fallbackLabel);
+      setLocationStatus("ready");
+      setLocationMessage("");
+      resolveAddressForCoords(next, window.google);
     }, () => { setLocationStatus("manual"); setLocationMessage("We couldn't access your current location. Search your location manually."); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 300000 });
-  }, []);
+  }, [resolveAddressForCoords]);
 
   useEffect(() => {
-    try { const cached = JSON.parse(sessionStorage.getItem(locationCacheKey)); if (Number.isFinite(cached?.lat) && Number.isFinite(cached?.lng)) { setLocation(cached); setLocationStatus("ready"); return; } } catch { /* request fresh coordinates */ }
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(locationCacheKey));
+      if (Number.isFinite(cached?.lat) && Number.isFinite(cached?.lng)) {
+        setLocation({ lat: cached.lat, lng: cached.lng });
+        setPickupLocationLabel(cached.label || formatCoordsLabel(cached.lat, cached.lng));
+        setLocationStatus("ready");
+        return;
+      }
+    } catch { /* request fresh coordinates */ }
     requestLocation();
   }, [requestLocation]);
 
@@ -116,21 +194,42 @@ export default function NearMe() {
     const autocomplete = new google.maps.places.Autocomplete(autocompleteRef.current, { fields: ["geometry", "formatted_address", "name"], types: ["geocode"] });
     autocompleteInstanceRef.current = autocomplete;
     autocomplete.bindTo("bounds", map);
-    autocomplete.addListener("place_changed", () => { const place = autocomplete.getPlace(); const point = place.geometry?.location; if (!point) return toast.error("Please choose a location from the suggestions"); setLocation({ lat: point.lat(), lng: point.lng() }); setManualSearch(place.formatted_address || place.name || ""); setLocationStatus("ready"); });
+    autocomplete.addListener("place_changed", () => {
+      const place = autocomplete.getPlace();
+      const point = place.geometry?.location;
+      if (!point) return toast.error("Please choose a location from the suggestions");
+      const nextCoords = { lat: point.lat(), lng: point.lng() };
+      const placeLabel = place.formatted_address || place.name || formatCoordsLabel(nextCoords.lat, nextCoords.lng);
+      setLocation(nextCoords);
+      setManualSearch(placeLabel);
+      setPickupLocationLabel(placeLabel);
+      try {
+        sessionStorage.setItem(locationCacheKey, JSON.stringify({ ...nextCoords, label: placeLabel }));
+      } catch {
+        // ignore storage errors
+      }
+      setLocationStatus("ready");
+    });
   }, []);
-  const setupPlaces = useCallback((map, google) => { mapsContextRef.current = { map, google }; initializeAutocomplete(); }, [initializeAutocomplete]);
+  const setupPlaces = useCallback((map, google) => {
+    mapsContextRef.current = { map, google };
+    initializeAutocomplete();
+    if (locationRef.current) {
+      resolveAddressForCoords(locationRef.current, google);
+    }
+  }, [initializeAutocomplete, resolveAddressForCoords]);
   useEffect(() => { if (locationStatus === "manual") initializeAutocomplete(); }, [locationStatus, initializeAutocomplete]);
   const nearest = filtered[0];
 
   return <div className="near-page">
     <header className="near-header"><div><p className="near-eyebrow">Customer marketplace</p><h1>Transport Near You</h1><p>{location ? `${filtered.length} transport provider${filtered.length === 1 ? "" : "s"} found within ${radius} km` : "Allow location access to discover approved transport providers."}{nearest && <span className="near-nearest">Nearest Transport: {nearest.distanceKm} km away</span>}</p></div><button type="button" onClick={requestLocation} className="near-location-button"><LocateFixed size={18} />Use My Current Location</button></header>
     {locationStatus !== "ready" && <div className={`near-location-alert ${locationStatus === "manual" ? "is-warning" : ""}`}>{locationStatus === "finding" ? <LocateFixed className="animate-pulse" /> : <AlertCircle />}<div className="min-w-0 flex-1"><p className="font-semibold">{locationMessage}</p>{locationStatus === "manual" && <div className="relative mt-3"><MapPin className="absolute left-3 top-3 text-slate-400" size={17} /><input ref={autocompleteRef} value={manualSearch} onChange={(event) => setManualSearch(event.target.value)} placeholder="Search city, locality or address" className="near-input pl-10" /></div>}</div></div>}
-    <section className="near-toolbar"><div className="near-search"><Search size={20} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search transport near your location" /></div><button onClick={() => setFiltersOpen((open) => !open)} className={`near-filter-toggle ${filtersOpen ? "is-active" : ""}`}><SlidersHorizontal size={18} />Filters</button></section>
-    {filtersOpen && <section className="near-filters"><label><span>Distance</span><div className="near-radius-row">{radii.map((item) => <button key={item} onClick={() => setRadius(item)} className={radius === item ? "is-active" : ""}>{item} km</button>)}</div></label><label><span>Vehicle Type</span><select value={vehicle} onChange={(event) => setVehicle(event.target.value)} className="near-input"><option value="">All vehicles</option>{vehicleOptions.map((item) => <option key={item}>{item}</option>)}</select></label><label><span>Availability</span><select value={availability} onChange={(event) => setAvailability(event.target.value)} className="near-input"><option value="available">Available Now</option><option value="all">All</option></select></label><label><span>Service</span><select value={service} onChange={(event) => setService(event.target.value)} className="near-input"><option value="">All services</option>{serviceOptions.map((item) => <option key={item}>{item}</option>)}</select></label><label><span>Sort by</span><select value={sort} onChange={(event) => setSort(event.target.value)} className="near-input"><option value="nearest">Nearest</option><option value="rating">Highest Rated</option><option value="vehicles">Most Vehicles</option></select></label></section>}
-    <div className="near-content"><section className="near-results"><div className="near-results-title"><div><h2>Nearby Transport</h2><p>{filtered.length} verified result{filtered.length === 1 ? "" : "s"}</p></div><Filter size={18} /></div><div className="near-card-list">{loading ? Array.from({length:3}).map((_,index) => <div key={index} className="near-skeleton" />) : error ? <div className="near-empty"><AlertCircle /><h3>Unable to load providers</h3><p>{error}</p></div> : !location ? <div className="near-empty"><MapPin /><h3>Choose your location</h3><p>Use GPS or search manually to find registered providers.</p></div> : !filtered.length ? <div className="near-empty"><Truck /><h3>No transport providers found within {radius} km.</h3><p>Try clearing filters or searching a wider area.</p>{radius < 100 && <button onClick={() => setRadius(radii[radii.indexOf(radius)+1])} className="near-btn-primary">Increase Search Radius</button>}</div> : filtered.map((provider) => <ProviderCard key={provider._id} provider={provider} selected={provider._id === selectedId} routeMetrics={routeMetrics[provider._id]} onSelect={selectProvider} onHover={setHoveredId} onDetails={(item) => { selectProvider(item._id); setDetailsProvider(item); }} onBook={(item) => { selectProvider(item._id); setBookingProvider(item); }} />)}</div></section>
-      <section className="near-map-panel"><TransportMap userLocation={location} transporters={filtered} selectedId={selectedId} hoveredId={hoveredId} onSelect={selectProvider} onMapReady={setupPlaces} route={route} onRouteMetrics={handleRouteMetrics} recenterSignal={recenterSignal} mapError={mapError} setMapError={setMapError} />{selected && <div className="near-map-card"><button className="absolute right-3 top-3 rounded-full p-1 hover:bg-slate-100" onClick={() => setSelectedId(null)}><X size={16} /></button><p className="font-bold text-slate-900">{selected.companyName}</p><p className="mt-1 text-xs text-slate-500">{selected.address}</p><div className="mt-2 flex flex-wrap gap-3 text-xs font-semibold"><span>{routeMetrics[selected._id]?.distanceText || `${selected.distanceKm} km nearby`}</span>{routeMetrics[selected._id]?.durationText && <span>{routeMetrics[selected._id].durationText} drive</span>}<span className={selected.available ? "text-emerald-600" : "text-rose-600"}>{selected.available ? "Available Now" : "Unavailable"}</span></div><div className="mt-3 flex gap-2"><button onClick={() => setDetailsProvider(selected)} className="near-btn-secondary">View Details</button><button disabled={!selected.available} onClick={() => setBookingProvider(selected)} className="near-btn-primary">Book Transport</button></div></div>}<button type="button" onClick={() => setRecenterSignal((value) => value + 1)} className="near-mobile-recenter"><LocateFixed size={17} /></button></section>
+    <section className="near-toolbar"><div className="near-search"><Search size={20} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search transport near your location" /></div><button type="button" onClick={() => setFiltersOpen((open) => !open)} className={`near-filter-toggle ${filtersOpen ? "is-active" : ""}`}><SlidersHorizontal size={18} />Filters</button></section>
+    {filtersOpen && <section className="near-filters"><fieldset className="near-filter-group"><legend className="near-label">Distance</legend><div className="near-radius-row">{radii.map((item) => <button type="button" key={item} onClick={() => setRadius(item)} className={radius === item ? "is-active" : ""}>{item} km</button>)}</div></fieldset><label><span>Vehicle Type</span><select value={vehicle} onChange={(event) => setVehicle(event.target.value)} className="near-input"><option value="">All vehicles</option>{vehicleOptions.map((item) => <option key={item}>{item}</option>)}</select></label><label><span>Availability</span><select value={availability} onChange={(event) => setAvailability(event.target.value)} className="near-input"><option value="available">Available Now</option><option value="all">All</option></select></label><label><span>Service</span><select value={service} onChange={(event) => setService(event.target.value)} className="near-input"><option value="">All services</option>{serviceOptions.map((item) => <option key={item}>{item}</option>)}</select></label><label><span>Sort by</span><select value={sort} onChange={(event) => setSort(event.target.value)} className="near-input"><option value="nearest">Nearest</option><option value="rating">Highest Rated</option><option value="vehicles">Most Vehicles</option></select></label></section>}
+    <div className="near-content"><section className="near-results"><div className="near-results-title"><div><h2>Nearby Transport</h2><p>{filtered.length} verified result{filtered.length === 1 ? "" : "s"}</p></div><Filter size={18} /></div><div className="near-card-list">{loading ? Array.from({length:3}).map((_,index) => <div key={index} className="near-skeleton" />) : error ? <div className="near-empty"><AlertCircle /><h3>Unable to load providers</h3><p>{error}</p></div> : !location ? <div className="near-empty"><MapPin /><h3>Choose your location</h3><p>Use GPS or search manually to find registered providers.</p></div> : !filtered.length ? <div className="near-empty"><Truck /><h3>No transport providers found within {radius} km.</h3><p>Try clearing filters or searching a wider area.</p>{radius < 100 && <button type="button" onClick={() => setRadius(radii[radii.indexOf(radius)+1])} className="near-btn-primary">Increase Search Radius</button>}</div> : filtered.map((provider) => <ProviderCard key={provider._id} provider={provider} selected={provider._id === selectedId} routeMetrics={routeMetrics[provider._id]} onSelect={selectProvider} onHover={setHoveredId} onDetails={(item) => { selectProvider(item._id); setDetailsProvider(item); }} onBook={(item) => { selectProvider(item._id); setBookingProvider(item); }} />)}</div></section>
+      <section className="near-map-panel"><TransportMap userLocation={location} transporters={filtered} selectedId={selectedId} hoveredId={hoveredId} onSelect={selectProvider} onMapReady={setupPlaces} route={route} onRouteMetrics={handleRouteMetrics} recenterSignal={recenterSignal} mapError={mapError} setMapError={setMapError} />{selected && <div className="near-map-card"><button type="button" aria-label="Close selected transport card" className="absolute right-3 top-3 rounded-full p-1 hover:bg-slate-100" onClick={() => setSelectedId(null)}><X size={16} /></button><p className="font-bold text-slate-900">{selected.companyName}</p><p className="mt-1 text-xs text-slate-500">{selected.address}</p><div className="mt-2 flex flex-wrap gap-3 text-xs font-semibold"><span>{routeMetrics[selected._id]?.distanceText || `${selected.distanceKm} km nearby`}</span>{routeMetrics[selected._id]?.durationText && <span>{routeMetrics[selected._id].durationText} drive</span>}<span className={selected.available ? "text-emerald-600" : "text-rose-600"}>{selected.available ? "Available Now" : "Unavailable"}</span></div><div className="mt-3 flex gap-2"><button type="button" onClick={() => setDetailsProvider(selected)} className="near-btn-secondary">View Details</button><button type="button" disabled={!selected.available} onClick={() => setBookingProvider(selected)} className="near-btn-primary">Book Transport</button></div></div>}<button type="button" aria-label="Recenter map" onClick={() => setRecenterSignal((value) => value + 1)} className="near-mobile-recenter"><LocateFixed size={17} /></button></section>
     </div>
     {detailsProvider && <DetailsDrawer provider={detailsProvider} metrics={routeMetrics[detailsProvider._id]} userLocation={location} onClose={() => setDetailsProvider(null)} onBook={(item) => { setDetailsProvider(null); setBookingProvider(item); }} />}
-    {bookingProvider && <BookingModal provider={bookingProvider} pickupLocation={manualSearch} onClose={() => setBookingProvider(null)} />}
+    {bookingProvider && <BookingModal provider={bookingProvider} pickupLocation={manualSearch || pickupLocationLabel} onClose={() => setBookingProvider(null)} />}
   </div>;
 }

@@ -75,8 +75,8 @@ export const handleBrandingUpload = (req, res, next) => {
     if (!error) return next();
     await cleanupRequestFiles(req);
     if (error.code === "LIMIT_FILE_SIZE") {
-      return res.status(400).json({ success: false, message: "Logo aur favicon file 2 MB ya usse chhoti honi chahiye" });
+      return res.status(400).json({ success: false, message: "Logo and favicon files must be 2 MB or smaller" });
     }
-    return res.status(400).json({ success: false, message: "Sirf JPG, PNG, WEBP ya ICO image files allowed hain" });
+    return res.status(400).json({ success: false, message: "Only JPG, PNG, WEBP, or ICO image files are allowed" });
   });
 };

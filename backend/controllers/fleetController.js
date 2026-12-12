@@ -1,4 +1,5 @@
 import bcrypt from "bcrypt";
+import mongoose from "mongoose";
 import Vehicle from "../model/Vehicle.js";
 import User from "../model/User.js";
 import Driver from "../model/Driver.js";
@@ -197,7 +198,22 @@ export const linkDriverLogin = async (req, res) => {
   try {
     const { id } = req.params;
     const { email, password } = req.body;
-    const driver = await Driver.findById(id);
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: "Invalid driver ID" });
+    }
+    if (!email || !password) {
+      return res.status(400).json({ success: false, message: "Email and password are required" });
+    }
+    if (String(password).length < 6) {
+      return res.status(400).json({ success: false, message: "Driver password must be at least 6 characters" });
+    }
+
+    const filter = {
+      _id: id,
+      ...(req.user?.role === "super_admin" ? {} : { organization_id: req.user?.organization_id }),
+    };
+    const driver = await Driver.findOne(filter);
     if (!driver) return res.status(404).json({ success: false, message: "Driver not found" });
 
     if (driver.user_id) {
@@ -232,7 +248,19 @@ export const resetDriverPassword = async (req, res) => {
   try {
     const { id } = req.params;
     const { password } = req.body;
-    const driver = await Driver.findById(id);
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: "Invalid driver ID" });
+    }
+    if (!password || String(password).length < 6) {
+      return res.status(400).json({ success: false, message: "Password must be at least 6 characters" });
+    }
+
+    const filter = {
+      _id: id,
+      ...(req.user?.role === "super_admin" ? {} : { organization_id: req.user?.organization_id }),
+    };
+    const driver = await Driver.findOne(filter);
     if (!driver || !driver.user_id) return res.status(404).json({ success: false, message: "Driver login not found" });
 
     const passwordHash = await bcrypt.hash(String(password), 10);
@@ -322,23 +350,43 @@ export const deleteDriver = async (req, res) => {
 /* -------------------------------------------------------------------------- */
 export const createTrip = async (req, res) => {
   try {
-    const { vehicle_id, driver_id, origin, destination, start_date, status, shipment_id } = req.body;
+    const { trip_number, vehicle_id, driver_id, origin, destination, start_date, end_date, status, shipment_id } = req.body;
     const organization_id = req.user?.role === "super_admin" ? (req.body.organization_id || null) : (req.user?.organization_id || null);
 
     if (!vehicle_id || !driver_id) {
       return res.status(400).json({ success: false, message: "vehicle_id and driver_id are required" });
     }
+    if (!organization_id) {
+      return res.status(400).json({ success: false, message: "Organization is required for a trip" });
+    }
+    if (!mongoose.Types.ObjectId.isValid(vehicle_id) || !mongoose.Types.ObjectId.isValid(driver_id)) {
+      return res.status(400).json({ success: false, message: "Invalid vehicle_id or driver_id" });
+    }
+
+    const normalizedShipmentId = shipment_id !== undefined && shipment_id !== null && String(shipment_id).trim() !== ""
+      ? String(shipment_id).trim()
+      : null;
+    if (normalizedShipmentId && !mongoose.Types.ObjectId.isValid(normalizedShipmentId)) {
+      return res.status(400).json({ success: false, message: "Invalid shipment_id" });
+    }
+
+    const normalizedTripNumber = String(trip_number || "").trim() || `TRP-${Date.now()}`;
+    const existingTrip = await Trip.findOne({ trip_number: normalizedTripNumber });
+    if (existingTrip) {
+      return res.status(409).json({ success: false, message: "Trip number already exists" });
+    }
 
     const trip = await Trip.create({
-      trip_number: `TRP-${Date.now()}`,
+      trip_number: normalizedTripNumber,
       vehicle_id,
       driver_id,
       organization_id,
       origin: origin || "",
       destination: destination || "",
       start_date: start_date || new Date(),
+      end_date: end_date || null,
       status: status || "Booked",
-      shipment_id: shipment_id || null,
+      shipment_id: normalizedShipmentId,
     });
 
     res.status(201).json({ success: true, data: trip });
@@ -519,20 +567,36 @@ export const deleteFuelLog = async (req, res) => {
 /* -------------------------------------------------------------------------- */
 export const createMaintenance = async (req, res) => {
   try {
-    const { vehicle_id, service_type, service_date, cost, description, performed_by } = req.body;
+    const { vehicle_id, service_type, service_date, cost, description, performed_by, next_service, notes } = req.body;
     const organization_id = req.user?.role === "super_admin" ? (req.body.organization_id || null) : (req.user?.organization_id || null);
 
-    if (!vehicle_id || !service_type || !cost) {
-      return res.status(400).json({ success: false, message: "vehicle_id, service_type, and cost are required" });
+    if (!vehicle_id || !service_type) {
+      return res.status(400).json({ success: false, message: "vehicle_id and service_type are required" });
     }
+    if (!organization_id) {
+      return res.status(400).json({ success: false, message: "Organization is required for a maintenance record" });
+    }
+    if (!mongoose.Types.ObjectId.isValid(vehicle_id)) {
+      return res.status(400).json({ success: false, message: "Invalid vehicle_id" });
+    }
+
+    const hasCost = cost !== undefined && cost !== null && cost !== "";
+    if (hasCost && (!Number.isFinite(Number(cost)) || Number(cost) < 0)) {
+      return res.status(400).json({ success: false, message: "Cost must be a non-negative number" });
+    }
+
+    const resolvedNotes = notes !== undefined ? (notes || null) : null;
+    const resolvedDescription = description !== undefined ? (description || null) : resolvedNotes;
 
     const maintenance = await Maintenance.create({
       vehicle_id,
       organization_id,
       service_type,
       service_date: service_date || new Date(),
-      cost,
-      description: description || null,
+      next_service: next_service || null,
+      cost: hasCost ? Number(cost) : 0,
+      description: resolvedDescription,
+      notes: resolvedNotes,
       performed_by: performed_by || null,
     });
 
@@ -576,9 +640,26 @@ export const updateMaintenance = async (req, res) => {
     const record = await Maintenance.findOne(filter);
     if (!record) return res.status(404).json({ success: false, message: "Maintenance record not found" });
 
-    const allowed = ["service_type", "service_date", "cost", "description", "performed_by"];
+    if (req.body.cost !== undefined && req.body.cost !== null && req.body.cost !== "") {
+      if (!Number.isFinite(Number(req.body.cost)) || Number(req.body.cost) < 0) {
+        return res.status(400).json({ success: false, message: "Cost must be a non-negative number" });
+      }
+      record.cost = Number(req.body.cost);
+    } else if (req.body.cost === "" || req.body.cost === null) {
+      record.cost = 0;
+    }
+
+    const allowed = ["service_type", "service_date", "description", "performed_by", "next_service", "notes"];
     for (const key of allowed) {
-      if (req.body[key] !== undefined) record[key] = req.body[key];
+      if (req.body[key] !== undefined) {
+        record[key] = key === "next_service" || key === "notes" || key === "description" || key === "performed_by"
+          ? (req.body[key] || null)
+          : req.body[key];
+      }
+    }
+
+    if (req.body.notes !== undefined && req.body.description === undefined) {
+      record.description = req.body.notes || null;
     }
 
     await record.save();
@@ -608,11 +689,17 @@ export const deleteMaintenance = async (req, res) => {
 /* -------------------------------------------------------------------------- */
 export const createDocument = async (req, res) => {
   try {
-    const { vehicle_id, document_type, document_number, issue_date, expiry_date, document_url } = req.body;
+    const { vehicle_id, document_type, document_number, issue_date, expiry_date, document_url, status } = req.body;
     const organization_id = req.user?.role === "super_admin" ? (req.body.organization_id || null) : (req.user?.organization_id || null);
 
     if (!vehicle_id || !document_type) {
       return res.status(400).json({ success: false, message: "vehicle_id and document_type are required" });
+    }
+    if (!organization_id) {
+      return res.status(400).json({ success: false, message: "Organization is required for a vehicle document" });
+    }
+    if (!mongoose.Types.ObjectId.isValid(vehicle_id)) {
+      return res.status(400).json({ success: false, message: "Invalid vehicle_id" });
     }
 
     const doc = await VehicleDocument.create({
@@ -623,6 +710,7 @@ export const createDocument = async (req, res) => {
       issue_date: issue_date || null,
       expiry_date: expiry_date || null,
       document_url: document_url || null,
+      status: status || "Active",
     });
 
     res.status(201).json({ success: true, data: doc });
@@ -665,7 +753,7 @@ export const updateDocument = async (req, res) => {
     const doc = await VehicleDocument.findOne(filter);
     if (!doc) return res.status(404).json({ success: false, message: "Vehicle document not found" });
 
-    const allowed = ["document_type", "document_number", "issue_date", "expiry_date", "document_url"];
+    const allowed = ["document_type", "document_number", "issue_date", "expiry_date", "document_url", "status"];
     for (const key of allowed) {
       if (req.body[key] !== undefined) doc[key] = req.body[key];
     }

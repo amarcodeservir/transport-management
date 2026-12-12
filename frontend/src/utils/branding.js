@@ -90,7 +90,7 @@ const relativeLuminance = (hex) => {
   return (0.2126 * channels[0]) + (0.7152 * channels[1]) + (0.0722 * channels[2]);
 };
 
-export const getContrastColor = (hex) => relativeLuminance(hex) > 0.42 ? "#111827" : "#FFFFFF";
+export const getContrastColor = (hex) => (relativeLuminance(hex) > 0.32 ? "#0F172A" : "#FFFFFF");
 
 const hexToHsl = (hex) => {
   const { r, g, b } = hexToRgb(hex);
@@ -158,7 +158,7 @@ export const normalizeBranding = (value = {}) => ({
   primary_color: normalizeHex(value.primary_color, DEFAULT_BRANDING.primary_color),
   secondary_color: normalizeHex(value.secondary_color, DEFAULT_BRANDING.secondary_color),
   accent_color: normalizeHex(value.accent_color, DEFAULT_BRANDING.accent_color),
-  sidebar_color: DEFAULT_BRANDING.sidebar_color,
+  sidebar_color: normalizeHex(value.sidebar_color, DEFAULT_BRANDING.sidebar_color),
   is_default: Boolean(value.is_default),
 });
 
@@ -185,10 +185,15 @@ export const cacheBranding = (organizationId, value) => {
 
 export const getThemeStyle = (value) => {
   const branding = normalizeBranding(value);
+  const primarySoft = mixColors(branding.primary_color, "#FFFFFF", 0.88);
+  const sidebarText = getContrastColor(branding.sidebar_color);
+  const isDarkSidebar = sidebarText === "#FFFFFF";
+  const isDarkPrimary = getContrastColor(branding.primary_color) === "#FFFFFF";
+
   return {
     "--brand-primary": branding.primary_color,
     "--brand-primary-hover": mixColors(branding.primary_color, "#000000", 0.14),
-    "--brand-primary-soft": mixColors(branding.primary_color, "#FFFFFF", 0.88),
+    "--brand-primary-soft": primarySoft,
     "--brand-primary-muted": mixColors(branding.primary_color, "#FFFFFF", 0.72),
     "--brand-on-primary": getContrastColor(branding.primary_color),
     "--brand-secondary": branding.secondary_color,
@@ -197,9 +202,17 @@ export const getThemeStyle = (value) => {
     "--brand-accent": branding.accent_color,
     "--brand-accent-hover": mixColors(branding.accent_color, "#000000", 0.14),
     "--brand-on-accent": getContrastColor(branding.accent_color),
-    "--brand-sidebar": "#FFFFFF",
-    "--brand-sidebar-text": "#0F172A",
-    "--brand-sidebar-muted": "#64748B",
+    "--brand-sidebar": branding.sidebar_color,
+    "--brand-sidebar-text": sidebarText,
+    "--brand-sidebar-muted": isDarkSidebar ? "#CBD5E1" : "#475569",
+    "--brand-sidebar-hover": isDarkSidebar
+      ? "rgba(255, 255, 255, 0.09)"
+      : `linear-gradient(135deg, ${primarySoft}, color-mix(in srgb, ${branding.secondary_color} 9%, transparent))`,
+    "--brand-sidebar-active-bg": isDarkSidebar
+      ? `color-mix(in srgb, ${branding.primary_color} 18%, transparent)`
+      : `linear-gradient(135deg, ${primarySoft}, color-mix(in srgb, ${branding.secondary_color} 9%, transparent))`,
+    "--brand-sidebar-active-label": isDarkSidebar ? sidebarText : branding.secondary_color,
+    "--brand-sidebar-active-icon": isDarkSidebar && isDarkPrimary ? sidebarText : branding.primary_color,
   };
 };
 
@@ -256,7 +269,7 @@ export const extractThemeFromImage = async (source) => {
       if (colors.length === 3) break;
     }
 
-    if (!colors.length) throw new Error("Logo se usable color detect nahi hua");
+    if (!colors.length) throw new Error("No usable brand colors could be detected from this logo.");
     const primaryColor = colors[0];
     const secondaryColor = colors[1] || rotateThemeColor(primaryColor, 210, 28);
     return {

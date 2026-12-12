@@ -6,8 +6,10 @@ const maintenanceSchema = new mongoose.Schema(
     organization_id: { type: mongoose.Schema.Types.ObjectId, ref: "Organization", required: true, index: true },
     service_type: { type: String, required: true },
     service_date: { type: Date, required: true, default: Date.now, index: true },
-    cost: { type: Number, required: true },
+    next_service: { type: Date, default: null },
+    cost: { type: Number, default: 0 },
     description: { type: String, default: null },
+    notes: { type: String, default: null },
     performed_by: { type: String, default: null },
   },
   {

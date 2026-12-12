@@ -13,13 +13,12 @@ import {
   Lock,
   Package,
 } from "lucide-react";
-import React from "react";
 
 const MODULES = [
   {
     id: 1,
     icon: FileText,
-    key: true,
+    key: false,
     title: "E-Way Bill — Integrated & Auto-Managed",
     description: "Auto-generate, extend, and track E-Way Bills within the platform. Expiry alerts before they lapse. No third-party tool needed.",
     tags: ["Auto-extend", "Expiry alerts", "No add-on cost"],
@@ -35,7 +34,7 @@ const MODULES = [
   {
     id: 3,
     icon: CalendarClock,
-    key: true,
+    key: false,
     title: "Pickup & Booking with LR/AWB Auto-Gen",
     description: "Schedule pickups, auto-generate AWB/LR numbers, capture volumetric weight, assign vehicles, and generate field runsheets instantly.",
     tags: ["AWB Auto-gen", "Runsheet"],
@@ -51,7 +50,7 @@ const MODULES = [
   {
     id: 5,
     icon: MapPin,
-    key: true,
+    key: false,
     title: "Delivery & ePOD — Photo, Sign & OTP",
     description: "Assign delivery runsheets. Field team captures photo proof, signature, or OTP-based ePOD from the mobile app. Customers get SMS/email instantly.",
     tags: ["Photo POD", "OTP verify", "SMS alerts"],
@@ -59,7 +58,7 @@ const MODULES = [
   {
     id: 6,
     icon: Wallet,
-    key: true,
+    key: false,
     title: "COD Collection & Auto-Reconciliation",
     description: "Track COD from the field in real-time. Field agents confirm via mobile. Client-wise outstanding and full ledger — auto-reconciled.",
     tags: ["OTP confirm", "Client ledger"],
@@ -75,7 +74,7 @@ const MODULES = [
   {
     id: 8,
     icon: FileBarChart,
-    key: true,
+    key: false,
     title: "GSTR Reports — One-Click, CA-Ready",
     description: "GSTR-1 & GSTR-3B reports auto-generated. State-wise GST, RCM billing, and E-invoicing — all automated. No more 2-day month-end struggle.",
     tags: ["GSTR-1 & 3B", "RCM billing", "E-invoice"],
@@ -83,7 +82,7 @@ const MODULES = [
   {
     id: 9,
     icon: Users,
-    key: true,
+    key: false,
     title: "Client & Contract Management",
     description: "Manage customers, pricing contracts, SLAs, and per-client performance data. Per-client SMS/email alerts for booking, delivery, and non-delivery events.",
     tags: ["SLA tracking", "Auto-alerts"],
@@ -91,7 +90,7 @@ const MODULES = [
   {
     id: 10,
     icon: BarChart3,
-    key: true,
+    key: false,
     title: "MIS, Sales & Admin Reports",
     description: "Branch-wise performance, TAT analysis, booking/dispatch/delivery reports — filterable by date, branch, client. Management-ready analytics in one click.",
     tags: ["TAT analysis", "Admin reports", "Sales analytics"],
@@ -99,7 +98,7 @@ const MODULES = [
   {
     id: 11,
     icon: Lock,
-    key: true,
+    key: false,
     title: "Role-Based User Access Control",
     description: "Secure, role-based access for admins, branch managers, billing staff, and field agents. Each user sees only what they need.",
     tags: ["ISO certified", "Branch-level", "Role-based"],
@@ -107,7 +106,7 @@ const MODULES = [
   {
     id: 12,
     icon: Package,
-    key: true,
+    key: false,
     title: "Shipment Booking & LR/AWB",
     description: "Standardized LR and AWB generation with GSTIN validation, consignor/consignee details, and volumetric weight — the way Indian logistics actually works.",
     tags: ["LR gen", "GSTIN validate", "Volumetric weight"],
@@ -137,32 +136,30 @@ export default function FeaturesGrid() {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
-
         @keyframes fg-rise {
-          from { opacity: 0; transform: translateY(20px); }
+          from { opacity: 0; transform: translateY(18px); }
           to   { opacity: 1; transform: translateY(0); }
         }
         @keyframes fg-icon-pop {
-          0%   { transform: scale(0.7) rotate(-6deg); }
-          60%  { transform: scale(1.1) rotate(3deg); }
+          0%   { transform: scale(0.8) rotate(-4deg); }
+          60%  { transform: scale(1.06) rotate(2deg); }
           100% { transform: scale(1) rotate(0deg); }
         }
         .fg-item {
           opacity: 0;
           animation: fg-rise 0.6s cubic-bezier(0.16,1,0.3,1) forwards;
           animation-play-state: paused;
-          font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
         }
         .fg-active .fg-item { animation-play-state: running; }
         .fg-card {
-          transition: transform 0.3s cubic-bezier(0.16,1,0.3,1), box-shadow 0.3s ease, border-color 0.3s ease;
+          transition: transform 0.25s cubic-bezier(0.16,1,0.3,1), border-color 0.25s ease;
         }
         .fg-card:hover {
-          transform: translateY(-5px);
-          box-shadow: 0 18px 34px -20px rgba(27,42,91,0.28);
+          transform: translateY(-4px);
+          border-color: #F7941D;
+          --fg-notch: #F7941D;
         }
-        .fg-card:hover .fg-icon-box { animation: fg-icon-pop 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+        .fg-card:hover .fg-icon-box { animation: fg-icon-pop 0.45s cubic-bezier(0.34,1.56,0.64,1); }
         @media (prefers-reduced-motion: reduce) {
           .fg-item { opacity: 1 !important; animation: none !important; }
           .fg-card, .fg-icon-box { animation: none !important; }
@@ -175,7 +172,7 @@ export default function FeaturesGrid() {
         className={`w-full bg-white px-5 py-16 sm:px-8 sm:py-20 ${active ? "fg-active" : ""}`}
       >
         <div className="mx-auto max-w-6xl">
-          {/* Eyebrow — manifest heading, ties to the stats/CTA sections */}
+          {/* Eyebrow */}
           <div
             className="fg-item flex items-center justify-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F7941D]"
             style={{ animationDelay: "0.02s" }}
@@ -187,16 +184,16 @@ export default function FeaturesGrid() {
 
           {/* Heading */}
           <h2
-            className="fg-item mt-4 text-center text-[1.85rem] font-bold leading-tight tracking-tight text-[#1B2A5B] sm:text-4xl lg:text-[2.4rem]"
-            style={{ fontFamily: "'Oswald', sans-serif", animationDelay: "0.1s" }}
+            className="fg-item mt-4 text-center font-sans text-[1.85rem] font-bold leading-tight tracking-tight text-[#1B2A5B] sm:text-4xl lg:text-[2.4rem]"
+            style={{ animationDelay: "0.1s" }}
           >
-            Twelve Modules. One Manifest Built for
-            <span className="text-[#F7941D]">  Indian Logistics.</span>
+            Twelve Modules. One Manifest Built for{" "}
+            <span className="text-[#F7941D]">Indian Logistics.</span>
           </h2>
 
           {/* Subtext */}
           <p
-            className="fg-item mx-auto mt-4 max-w-2xl text-center text-[14.5px] leading-relaxed text-slate-500 sm:text-base"
+            className="fg-item mx-auto mt-4 max-w-2xl text-center text-[14.5px] leading-relaxed text-slate-600 sm:text-base"
             style={{ animationDelay: "0.18s" }}
           >
             Not a generic ERP retrofitted for logistics. Every feature was
@@ -208,50 +205,56 @@ export default function FeaturesGrid() {
           <div className="mt-11 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {MODULES.map((m) => {
               const Icon = m.icon;
-              const borderColor = m.key ? "rgba(247,148,29,0.55)" : "rgba(27,42,91,0.18)";
+              const borderColor = m.key ? "rgba(247,148,29,0.5)" : "#E2E8F0";
               return (
                 <div
                   key={m.id}
-                  className={`fg-item fg-card relative flex min-h-[290px] flex-col rounded-[10px] rounded-tr-none border bg-white p-6 ${m.key ? "border-[#F7941D]/55" : "border-[#1B2A5B]/[0.18]"
-                    }`}
-                  style={{ animationDelay: `${0.24 + (m.id - 1) * 0.05}s` }}
+                  className={`fg-item fg-card relative flex min-h-[280px] flex-col rounded-xl rounded-tr-none border bg-white p-6 ${
+                    m.key ? "border-[#F7941D]/50" : "border-slate-200"
+                  }`}
+                  style={{
+                    animationDelay: `${0.22 + (m.id - 1) * 0.04}s`,
+                    "--fg-notch": borderColor,
+                  }}
                 >
-                  {/* dog-ear corner notch — overlay triangles instead of clip-path, so the card border stays intact on every edge */}
+                  {/* dog-ear corner notch */}
                   <span
+                    aria-hidden="true"
                     className="pointer-events-none absolute -right-px -top-px h-4 w-4"
-                    style={{ background: `linear-gradient(135deg, transparent 50%, ${borderColor} 50%)` }}
+                    style={{ background: "linear-gradient(45deg, transparent 50%, var(--fg-notch) 50%)" }}
                   />
                   <span
-                    className="pointer-events-none absolute right-0 top-0 h-[13px] w-[13px]"
-                    style={{ background: "linear-gradient(135deg, transparent 50%, #ffffff 50%)" }}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-px -top-px h-[14px] w-[14px]"
+                    style={{ background: "linear-gradient(45deg, transparent 50%, #ffffff 50%)" }}
                   />
 
-                  <div className="flex items-start justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-[10.5px] font-semibold tracking-[0.1em] text-slate-400">
                       MOD·{String(m.id).padStart(2, "0")}
                     </span>
                     {m.key && (
-                      <span className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#F7941D]">
-                        ★ Key
+                      <span className="inline-flex items-center rounded-full border border-[#F7941D]/30 bg-[#F7941D]/10 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#B4680F]">
+                        Core
                       </span>
                     )}
                   </div>
 
                   <div
-                    className={`fg-icon-box mt-3 flex h-11 w-11 items-center justify-center rounded-[8px] ${m.key ? "bg-[#F7941D]/10 text-[#F7941D]" : "bg-[#1B2A5B]/[0.06] text-[#1B2A5B]"
-                      }`}
+                    className={`fg-icon-box mt-3 flex h-11 w-11 items-center justify-center rounded-lg border ${
+                      m.key
+                        ? "border-[#F7941D]/25 bg-[#F7941D]/10 text-[#F7941D]"
+                        : "border-slate-200 bg-slate-50 text-[#1B2A5B]"
+                    }`}
                   >
                     <Icon className="h-5 w-5" strokeWidth={2.2} />
                   </div>
 
-                  <h3
-                    className="mt-4 min-h-[48px] text-[16px] font-semibold leading-snug text-[#1B2A5B]"
-                    style={{ fontFamily: "'Oswald', sans-serif" }}
-                  >
+                  <h3 className="mt-4 min-h-[46px] font-sans text-[16px] font-bold leading-snug tracking-tight text-[#0F172A]">
                     {m.title}
                   </h3>
 
-                  <p className="mt-2 flex-1 text-[13px] leading-relaxed text-slate-600">
+                  <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-slate-600">
                     {m.description}
                   </p>
 
@@ -259,7 +262,7 @@ export default function FeaturesGrid() {
                     {m.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-[4px] border border-dashed border-[#1B2A5B]/20 px-2 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.03em] text-[#1B2A5B]/70"
+                        className="rounded border border-dashed border-slate-300 px-2 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.03em] text-slate-700"
                       >
                         {tag}
                       </span>

@@ -1,7 +1,8 @@
-import React,{ useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { createShipment } from "../services/api.js/shipmentService.js";
+import { getAllCustomers } from "../services/api.js/customerService.js";
 
 const defaultForm = {
   customer_id: "",
@@ -21,7 +22,7 @@ const defaultForm = {
   origin_city: "",
   destination_city: "",
   estimated_delivery_date: "",
-  payment_mode: "prepaid",
+  payment_mode: "PREPAID",
   pod_url: "",
 
   freight_charge: 0,
@@ -69,7 +70,7 @@ const defaultForm = {
       quantity: 1,
       unit: "PCS",
       weight: 0,
-      total_value: 0,
+      declared_value: 0,
       fragile: false,
       dangerous_goods: false,
     },
@@ -102,7 +103,7 @@ const customerSteps = adminSteps.slice(0, 4);
 const createInitialForm = (user, isCustomer) => ({
   ...defaultForm,
   customer_id: isCustomer ? user?.id || "" : "",
-  organization_id: isCustomer ? user?.organization_id || "" : "",
+  organization_id: user?.organization_id || "",
   pickup: { ...defaultForm.pickup },
   delivery: { ...defaultForm.delivery },
   items: defaultForm.items.map((item) => ({ ...item })),
@@ -117,6 +118,14 @@ export default function CustomerShipments() {
   const steps = isCustomer ? customerSteps : adminSteps;
   const [currentStep, setCurrentStep] = useState(0);
   const [form, setForm] = useState(() => createInitialForm(user, isCustomer));
+  const [customerOptions, setCustomerOptions] = useState([]);
+
+  useEffect(() => {
+    if (isCustomer) return;
+    getAllCustomers({ limit: 200 })
+      .then((res) => setCustomerOptions(res?.data || []))
+      .catch(() => setCustomerOptions([]));
+  }, [isCustomer]);
 
   const update = (path, value) => {
     if (!path.includes(".")) {
@@ -203,11 +212,11 @@ export default function CustomerShipments() {
       return;
     }
     if (isCustomer && (!form.pickup.name || !form.pickup.phone || !form.pickup.address)) {
-      toast.error("Consignor name, phone aur address required hain.");
+      toast.error("Consignor name, phone, and address are required.");
       return;
     }
     if (isCustomer && (!form.delivery.name || !form.delivery.phone || !form.delivery.address)) {
-      toast.error("Consignee name, phone aur address required hain.");
+      toast.error("Consignee name, phone, and address are required.");
       return;
     }
 
@@ -248,7 +257,7 @@ export default function CustomerShipments() {
         city: form.pickup.city,
         state: form.pickup.state,
         pincode: form.pickup.pincode,
-        gst_number: form.pickup.gstin,
+        gstin: form.pickup.gstin,
       },
 
       receiver: {
@@ -261,7 +270,7 @@ export default function CustomerShipments() {
         city: form.delivery.city,
         state: form.delivery.state,
         pincode: form.delivery.pincode,
-        gst_number: form.delivery.gstin,
+        gstin: form.delivery.gstin,
       },
 
       packages: form.packages.map((pkg) => ({
@@ -282,7 +291,7 @@ export default function CustomerShipments() {
         quantity: Number(item.quantity) || 1,
         unit: item.unit || "PCS",
         weight: Number(item.weight) || 0,
-        total_value: Number(item.total_value) || 0,
+        declared_value: Number(item.declared_value) || 0,
         fragile: item.fragile || false,
         dangerous_goods: item.dangerous_goods || false,
       })),
@@ -330,7 +339,7 @@ export default function CustomerShipments() {
     }
   };
 
-  const renderInput = (label, type, path, placeholder = "", options = []) => {
+  const renderInput = (label, type, path, placeholder = "", options = [], listId = undefined) => {
     const value = path.includes(".")
       ? form[path.split(".")[0]][path.split(".")[1]]
       : form[path];
@@ -389,6 +398,7 @@ export default function CustomerShipments() {
         <label className="text-sm font-medium text-slate-700">{label}</label>
         <input
           type={type}
+          list={listId}
           min={type === "number" ? 0 : undefined}
           step={type === "number" ? "0.01" : undefined}
           placeholder={placeholder}
@@ -412,7 +422,7 @@ export default function CustomerShipments() {
           <h1 className="text-3xl font-bold text-black tracking-tight">Create Shipment</h1>
           <p className="text-slate-500 mt-2 text-sm">
             {isCustomer
-              ? "Basic booking aur party details submit karein. Charges organization admin verify karke add karega."
+              ? "Submit basic booking and party details. Freight charges will be verified and added by your organization administrator."
               : "Fill in the details below to generate a new shipment order. Follow the steps sequentially."}
           </p>
         </div>
@@ -453,8 +463,17 @@ export default function CustomerShipments() {
                     <h3 className="text-lg font-bold text-slate-800">Basic Information</h3>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {!isCustomer && renderInput("Customer ID *", "number", "customer_id", "Enter ID")}
-                    {!isCustomer && renderInput("Organization ID", "number", "organization_id", "Enter Org ID")}
+                    {!isCustomer && renderInput("Customer ID *", "text", "customer_id", "Enter or select Customer ID", [], "customer-id-suggestions")}
+                    {!isCustomer && customerOptions.length > 0 && (
+                      <datalist id="customer-id-suggestions">
+                        {customerOptions.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name} {c.company_name ? `(${c.company_name})` : ""} {c.customer_code ? `· ${c.customer_code}` : ""}
+                          </option>
+                        ))}
+                      </datalist>
+                    )}
+                    {!isCustomer && renderInput("Organization ID", "text", "organization_id", "Enter Organization ID")}
                     {renderInput("Booking Date *", "date", "booking_date")}
                     {renderInput("Shipment Date", "date", "shipment_date")}
                     {renderInput("Weight (kg)", "number", "weight")}
@@ -622,8 +641,8 @@ export default function CustomerShipments() {
                             <input type="number" value={item.weight} onChange={e => handleArrayUpdate("items", idx, "weight", e.target.value)} className="rounded-xl border border-slate-300 px-4 py-2 text-sm" />
                           </div>
                           <div className="flex flex-col gap-1.5">
-                            <label className="text-sm font-medium text-slate-700">Total Value (₹)</label>
-                            <input type="number" value={item.total_value} onChange={e => handleArrayUpdate("items", idx, "total_value", e.target.value)} className="rounded-xl border border-slate-300 px-4 py-2 text-sm" />
+                            <label className="text-sm font-medium text-slate-700">Declared Value (₹)</label>
+                            <input type="number" value={item.declared_value} onChange={e => handleArrayUpdate("items", idx, "declared_value", e.target.value)} className="rounded-xl border border-slate-300 px-4 py-2 text-sm" />
                           </div>
                           <div className="flex flex-col gap-1.5 lg:col-span-3">
                             <label className="text-sm font-medium text-slate-700">Description</label>
@@ -652,7 +671,7 @@ export default function CustomerShipments() {
                     ))}
                     <button
                       type="button"
-                      onClick={() => handleArrayAdd("items", { item_name: "", hsn_code: "", quantity: 1, item_description: "", unit: "PCS", weight: 0, total_value: 0, fragile: false, dangerous_goods: false })}
+                      onClick={() => handleArrayAdd("items", { item_name: "", hsn_code: "", quantity: 1, item_description: "", unit: "PCS", weight: 0, declared_value: 0, fragile: false, dangerous_goods: false })}
                       className="text-orange-600 font-medium hover:text-orange-700 flex items-center gap-2"
                     >
                       + Add Another Item
@@ -681,7 +700,7 @@ export default function CustomerShipments() {
                     <div className="flex-1 w-full">
                       <h4 className="text-orange-900 font-medium text-lg">Billing Summary</h4>
                       <p className="text-sm text-orange-700 mt-1 mb-4">Breakdown of applicable charges and taxes.</p>
-                      <div className="space-y-2 text-sm text-orange-800">
+                      <div className="space-y-2 text-sm text-orange-800 tabular-nums">
                         <div className="flex justify-between">
                           <span>Subtotal:</span>
                           <span className="font-semibold">₹ {calculateSubtotal(form).toFixed(2)}</span>

@@ -1,5 +1,4 @@
 import './App.css';
-import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Home from './pages/Home';
 import LoginPage from './components/auth/login';
@@ -170,7 +169,7 @@ function App() {
           <Route
             path="password"
             element={
-              <ProtectedRoute allowedRoles={['customer', 'driver']}>
+              <ProtectedRoute allowedRoles={['customer', 'driver', 'organization_admin', 'admin', 'super_admin']}>
                 <CustomerPassword />
               </ProtectedRoute>
             }
@@ -185,19 +184,21 @@ function App() {
           {/* Shared Admin/Super Admin/Org Admin Routes */}
           <Route path="billing" element={<ProtectedRoute allowedRoles={['super_admin']}><SubscriptionManagement /></ProtectedRoute>} />
           <Route path="subscriptions" element={<ProtectedRoute allowedRoles={['super_admin']}><SubscriptionManagement /></ProtectedRoute>} />
-          <Route path="reports" element={<ProtectedRoute allowedRoles={['organization_admin', 'super_admin']}><Reports /></ProtectedRoute>} />
+          <Route path="reports" element={<ProtectedRoute allowedRoles={['organization_admin', 'super_admin', 'admin']}><Reports /></ProtectedRoute>} />
           <Route path="activity-logs" element={<ProtectedRoute allowedRoles={['super_admin']}><ActivityLogs /></ProtectedRoute>} />
-          <Route path="settings" element={<ProtectedRoute allowedRoles={['organization_admin']}><Settings /></ProtectedRoute>} />
+          <Route path="settings" element={<ProtectedRoute allowedRoles={['organization_admin', 'admin']}><Settings /></ProtectedRoute>} />
 
           {/* Org Admin Specific Routes */}
-          <Route path="pod" element={<ProtectedRoute allowedRoles={['organization_admin', 'super_admin', 'driver', 'customer']}><PodDeliveries /></ProtectedRoute>} />
-          <Route path="notifications" element={<ProtectedRoute allowedRoles={['organization_admin', 'super_admin', 'customer', 'driver']}><Notifications /></ProtectedRoute>} />
-          <Route path="operations/assignments" element={<ProtectedRoute allowedRoles={['organization_admin', 'driver']}><Assignments /></ProtectedRoute>} />
-          <Route path="operations/active-trips" element={<ProtectedRoute allowedRoles={['organization_admin']}><ActiveTrips /></ProtectedRoute>} />
-          <Route path="operations/live-tracking" element={<ProtectedRoute allowedRoles={['organization_admin', 'super_admin', 'driver']}><LiveTracking /></ProtectedRoute>} />
-          <Route path="billing/invoices" element={<ProtectedRoute allowedRoles={['organization_admin', 'super_admin', 'customer']}><Invoices /></ProtectedRoute>} />
-          <Route path="billing/payments" element={<ProtectedRoute allowedRoles={['organization_admin', 'super_admin', 'customer']}><Payments /></ProtectedRoute>} />
+          <Route path="pod" element={<ProtectedRoute allowedRoles={['organization_admin', 'super_admin', 'admin', 'driver', 'customer']}><PodDeliveries /></ProtectedRoute>} />
+          <Route path="notifications" element={<ProtectedRoute allowedRoles={['organization_admin', 'super_admin', 'admin', 'customer', 'driver']}><Notifications /></ProtectedRoute>} />
+          <Route path="operations/assignments" element={<ProtectedRoute allowedRoles={['organization_admin', 'admin', 'driver']}><Assignments /></ProtectedRoute>} />
+          <Route path="operations/active-trips" element={<ProtectedRoute allowedRoles={['organization_admin', 'admin']}><ActiveTrips /></ProtectedRoute>} />
+          <Route path="operations/live-tracking" element={<ProtectedRoute allowedRoles={['organization_admin', 'super_admin', 'admin', 'driver']}><LiveTracking /></ProtectedRoute>} />
+          <Route path="billing/invoices" element={<ProtectedRoute allowedRoles={['organization_admin', 'super_admin', 'admin', 'customer']}><Invoices /></ProtectedRoute>} />
+          <Route path="billing/payments" element={<ProtectedRoute allowedRoles={['organization_admin', 'super_admin', 'admin', 'customer']}><Payments /></ProtectedRoute>} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

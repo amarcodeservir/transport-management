@@ -39,8 +39,9 @@ const buildFilter = (req) => {
     filter.organization_id = req.user?.organization_id;
   }
 
-  if (search) {
-    const regex = new RegExp(search, "i");
+  if (search && String(search).trim()) {
+    const escaped = String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(escaped, "i");
     filter.$or = [
       { customer_code: regex },
       { name: regex },
@@ -74,7 +75,7 @@ export const createCustomer = async (req, res) => {
     if (!payload.customer_code || !payload.name || !payload.email || !payload.phone || !payload.password || !payload.company_name) {
       return res.status(400).json({
         success: false,
-        message: "customer_code, name, email, phone, password and company_name are mandatory",
+        message: "customer_code, name, email, phone, password, and company_name are required",
       });
     }
 
@@ -183,8 +184,8 @@ export const getAllCustomers = async (req, res) => {
       });
     }
 
-    const page = Math.max(1, Number(req.query.page) || 1);
-    const limit = Math.max(1, Number(req.query.limit) || 10);
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(500, Math.max(1, parseInt(req.query.limit, 10) || 10));
     const skip = (page - 1) * limit;
 
     const filter = buildFilter(req);
